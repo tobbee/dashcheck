@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - MPD-IOP-CP-DRM no longer asks for `cenc:pssh` in the FairPlay ContentProtection descriptor.
 
+### Fixed
+- `dashcheck` and the browser tool no longer hang on an MPD with a `>` in text, such as a BaseURL
+  (dash-mpd v0.19.1). mp4ff is updated to v0.65.0.
+- MPD-XSD accepts an `xsi:schemaLocation` that is not namespace/location pairs, as XSD does, and
+  words some messages more exactly (jacoelho/xsd v0.7.8).
+
 ## [0.3.1] - 2026-10-28
 
 ### Changed
