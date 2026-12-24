@@ -59,10 +59,10 @@ func source(dir, name string) xsd.SchemaSource {
 		// The resolver below reports a missing import through Compile.
 		data, _ = xsdFiles.ReadFile("xsd/" + name)
 	}
-	return xsd.Bytes(name, data).WithResolver(xsd.ResolverFunc(
+	return xsd.Bytes(name, data).WithResolver(
 		func(base, location string) (xsd.SchemaSource, error) {
 			return source(dir, location), nil
-		}))
+		})
 }
 
 // compiled returns the engine of a schema edition; "" is the 6th edition.
@@ -104,7 +104,7 @@ func Validate(data []byte, mpdURL string) ([]report.Finding, error) {
 		if xe.Code() == xsderrors.CodeValidationXML {
 			rule = RuleWellFormed
 		}
-		loc := report.Location{URL: mpdURL, Line: xe.Line(), Col: xe.Column()}
+		loc := report.Location{URL: mpdURL, Line: int(xe.Line()), Col: int(xe.Column())}
 		if xe.Path() != "/" {
 			loc.Path = xe.Path()
 		}
