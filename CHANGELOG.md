@@ -11,8 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MPD-IOP-CP-DRM no longer asks for `cenc:pssh` in the FairPlay ContentProtection descriptor.
 
 ### Fixed
-- `dashcheck` and the browser tool no longer hang on an MPD with a `>` in text, such as a BaseURL
-  (dash-mpd v0.19.1). mp4ff is updated to v0.65.0.
+- `dashcheck` and the browser tool no longer hang on an MPD with a `>` in text, such as a BaseURL.
+  dash-mpd is updated to v0.20.0 and mp4ff to v0.65.0.
+- An MPD with years or months in a duration, such as `P0Y0M0DT4S`, or whitespace around it, is checked in
+  full instead of stopping at MPD-PARSE, which now names the attribute. MPD-DURATION-YM still reports the
+  years or months.
 - MPD-XSD accepts an `xsi:schemaLocation` that is not namespace/location pairs, as XSD does, and
   words some messages more exactly (jacoelho/xsd v0.7.8).
 - `BaseURL@availabilityTimeComplete` is taken into account, so MPD-LL-CHUNKED accepts chunks signalled on

@@ -121,7 +121,7 @@ pre-commit ships in a `venv/` directory as a package.
 ## Known quirks of the dependencies
 
 - dash-mpd's XML parser accepts malformed XML; the schema check catches it.
-- dash-mpd rejects xs:duration values with years or months.
+- dash-mpd reads a month as 30 days and a year as 360 days in xs:duration values (DASH-IF IOP v4.3 3.2.7.4).
 - dash-mpd reads absent booleans and numbers as their zero value; use the raw tree.
 - mp4ff's `Sample.IsSync` requires `sample_depends_on` = 2; use `segcheck.isSync`.
 - When editing with scripted search and replace, remember that gofmt realigns

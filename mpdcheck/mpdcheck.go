@@ -370,7 +370,7 @@ func checkTimeline(stl *m.SegmentTimelineType, timescale uint32, maxSegDur time.
 }
 
 var (
-	attrRe     = regexp.MustCompile(`([A-Za-z:]+)="(-?P[^"]*)"`)
+	attrRe     = regexp.MustCompile(`([A-Za-z:]+)\s*=\s*["']\s*(-?P[^"']*?)\s*["']`)
 	durationRe = regexp.MustCompile(`^-?P(\d+(\.\d+)?[YMWD])*(T(\d+(\.\d+)?[HMS])*)?$`)
 )
 
