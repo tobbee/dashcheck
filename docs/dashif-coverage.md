@@ -37,7 +37,7 @@ Checks of the [DASH-IF Conformance tool](https://github.com/Dash-Industry-Forum/
 | SCH-11 | `dash:Period`: At most one of SegmentBase, SegmentTemplate and SegmentList shall be defined in Period. | done | MPD-SEGINFO-MULTIPLE |  |
 | SCH-12 | `dash:Period`: If the MPD is dynamic the Period element shall have an id. | done | MPD-PERIOD-ID |  |
 | SCH-13 | `dash:Period`: At least one BaseURL, SegmentTemplate or SegmentList shall be defined in Period, AdaptationSet or Representation. | done | MPD-SEGINFO-NONE |  |
-| SCH-14 | `dash:Period`: If the duration attribute is set to zero, there should only be a single AdaptationSet present. | done | MPD-PERIOD-ZERO | upstream fails for any Period with @duration 0 and an AdaptationSet; dashcheck follows the message and warns when there is more than one |
+| SCH-14 | `dash:Period`: If the duration attribute is set to zero, there should only be a single AdaptationSet present. | done | MPD-PERIOD-ZERO | upstream never fires because PT0S is not quoted; dashcheck follows the message and warns when there is more than one |
 | SCH-15 | `dash:Period`: Neither the Period.SegmentList element nor the Period.SegmentTemplate element shall be present for On-Demand profile, violated here. | done | MPD-PROFILE-SEGINFO |  |
 | SCH-16 | `dash:Period`: For ISO BMFF extended live profile, Period.SegmentList shall not be present. | done | MPD-PROFILE-SEGINFO | Period@profiles is not in the 6th edition schema, so only MPD@profiles is used |
 | SCH-17 | `dash:Period`: For ISO BMFF extended live profile: "If a Period contains multiple Adaptation Sets with value of the @contentType="video" then at least one Adaptation Set shall contain a Role el-ement $&lt;$Role scheme="urn:mpeg:dash:role:2011" value="main"&gt;" | done | MPD-PROFILE-MAINROLE |  |
@@ -208,7 +208,7 @@ Checks of the [DASH-IF Conformance tool](https://github.com/Dash-Industry-Forum/
 | IOP-4 | `3.10.3`: SegmentTemplate@indexRange attribute SHALL be present | done | MPD-IOP-ONDEMAND |  |
 | IOP-5 | `6.2.5.2`: All AVC representations SHALL be encoded using avc3 | done | SEG-IOP-BITSTREAM | dashcheck checks the sample entry and requires @bitstreamSwitching true; upstream checks @codecs whenever @bitstreamSwitching is present |
 | IOP-6 | `6.2.5.2`: All AVC representations SHALL include an 'avcC' box containing SPS and PPS NALs | done | SEG-IOP-PARAMSETS |  |
-| IOP-7 | `6.2.5.2`: The level of the adaptation set SHALL match the maximum of the corresponding representations | done | SEG-IOP-ASCODECS | upstream compares the AVC level in @codecs (hex) with L plus the decimal level, so it always fails for AVC, and it fails when the AdaptationSet has no @codecs |
+| IOP-7 | `6.2.5.2`: The level of the adaptation set SHALL match the maximum of the corresponding representations | done | SEG-IOP-ASCODECS | upstream reads the wrong keys for AVC and skips it, and it fails for HEVC when the AdaptationSet has no @codecs |
 | IOP-8 | `6.2.5.2`: The profile of the adaptation set SHALL match the maximum of the corresponding representations | done | SEG-IOP-ASCODECS |  |
 | IOP-9 | `6.2.5.2`: The edit list, if present in one, SHALL be present in all representations | done | SEG-IOP-EDITLIST |  |
 | IOP-10 | `6.2.5.2`: All HEVC representations SHALL be encoded using hev1 | done | SEG-IOP-BITSTREAM | dashcheck checks the sample entry and requires @bitstreamSwitching true |

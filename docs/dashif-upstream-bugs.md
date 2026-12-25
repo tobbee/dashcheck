@@ -14,26 +14,26 @@ yet unless stated.
 | # | Where | Problem | Status |
 |---|---|---|---|
 | 1 | XLink resolver | All MPD-level elements are dropped before any check runs | Verified in code |
-| 2 | SCH-3 | Ignores the last Period@duration | Verified in code |
-| 3 | SCH-14 | Fails for every zero-duration Period with an AdaptationSet | Verified in code |
+| 2 | SCH-3 | Ignores the last Period@duration | Already reported: #789 |
+| 3 | SCH-14 | Unquoted PT0S, so the check never fires | Already reported: #789 |
 | 4 | SCH-41 | Ignores SegmentTemplate inheritance | Verified in code |
-| 5 | SCH-52 | Misspelled attribute, never fires | Verified in code |
+| 5 | SCH-52 | Misspelled attribute, never fires | Already reported: #789 |
 | 6 | SCH-53 | maxSegmentDuration summed without units | Verified in code |
 | 7 | SCH-57 | Outdated list of Role values | Verified in code |
 | 8 | SCH-4 | Outdated list of known profiles | Verified in code |
 | 9 | SCH-71 | Fails for a Period without AdaptationSets | Verified in code |
 | 10 | SCH-75, SCH-77 | SRD bounds: wrong quantifier, NaN, type error | Verified in code |
 | 11 | SCH-90 | Matches any SupplementalProperty | Verified in code |
-| 12 | SCH-98 | Misspelled profile and attribute, never fires | Verified in code |
+| 12 | SCH-98 | Misspelled profile and attribute, never fires | Already reported: #789 |
 | 13 | SCH-100, SCH-111, SCH-113 | Profile subsets compared as substrings | Verified in code |
-| 14 | SCH-102 | Missing `@`, always fails | Verified in code |
+| 14 | SCH-102 | Missing `@`, always fails | Already reported: #789 |
 | 15 | SCH-110 | Type error with @codecs on several levels | Found by testing |
 | 16 | schematron.sch | Saxon aborts the whole report on dynamic errors | Found by testing |
 | 17 | dvb-dash.sch 1–3 | Compare each Representation with itself | Verified in code |
 | 18 | dvb-dash.sch 9–13 | Rule context never matches Representations | Verified in code |
 | 19 | ac4-generic.sch 2 | Inverted @mimeType test | Verified in code |
-| 20 | IOP Live | Misspelled profiles, never fires | Verified in code |
-| 21 | IOP CrossAdaptation | AVC level compared hex with decimal, always fails | Verified in code |
+| 20 | IOP Live | Misspelled profiles, never fires | Already reported: #786 |
+| 21 | IOP CrossAdaptation | AVC is never checked, HEVC fails without AdaptationSet@codecs | Already reported: #792 |
 | 22 | CMAF CompositionTimes | Requires elst without composition offsets | Verified in code |
 | 23 | CMAF Durations | Ignores per-sample durations | Already reported: #772 |
 | 24 | CMAF Subtitles | Not implemented, always fails | Verified in code |
@@ -64,14 +64,14 @@ yet unless stated.
 | 49 | HbbTV | Codec and AVC rules outdated and applied per Representation | Verified in spec |
 | 50 | Common XSDValidation | The DVB 2018 schema lacks UTCTiming | Verified in code |
 | 51 | DVB Codecs, LegacyCodecs | Codec lists lack VVC, AVS3, MPEG-H and DTS-UHD | Verified in spec |
-| 52 | CMAF Durations | First tfdt of a segment compared with every fragment | Verified in code |
+| 52 | CMAF Durations | First tfdt of a segment compared with every fragment | Already reported: #772 |
 | 53 | Low Latency DASHProfile | @maxWidth and @maxHeight compared with every track; @width ignored | Verified in code and spec |
 | 54 | WaveHLSInterop Bitrate | On-demand rule applied to live and to the downloaded segments only | Verified in code and spec |
 | 55 | Low Latency DASHProfile | KIDs compared in different formats; cenc:pssh read as an attribute | Verified in code and spec |
 | 56 | SCH-55, SCH-56 | ContentProtection @value checked only by its length | Verified in code and spec |
 | 57 | CMAF LegacyInitialization | Counts senc boxes against moof boxes | Verified in code and spec |
 | 58 | SCH-22 | Forbids common attributes on both levels | Verified in spec |
-| 59 | IOP-1 | Accepts months without a time part, misspells @maxSubsegmentDuration | Verified in code |
+| 59 | IOP-1 | Accepts months without a time part, misspells @maxSubsegmentDuration | Already reported in part: #790 |
 
 ## Manifest handling
 
@@ -109,16 +109,24 @@ ISO/IEC 23009-1 also accepts a @duration on the last Period, which SCH-6
 
 **Fix:** Remove SCH-3; SCH-6 has the correct condition.
 
-### 3. SCH-14 fails for any zero-duration Period with an AdaptationSet
+Already reported as [#789](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/789).
+
+### 3. SCH-14 never fires
 
 **Where:** [schematron.sch#L106](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/schematron/schematron.sch#L106)
 
-**Problem:** `count(child::dash:AdaptationSet)` is used as a boolean, which is
+**Problem:** `PT0S` is not quoted in `xs:duration(PT0S)`, so it selects a child
+element that does not exist, and the comparison with @duration is never true.
+Behind that, `count(child::dash:AdaptationSet)` is used as a boolean, which is
 true for one AdaptationSet or more. The message says at most one is allowed.
 
-**Effect:** A Period with @duration 0 and a single AdaptationSet fails.
+**Effect:** A Period with @duration 0 and several AdaptationSets passes. With only
+the quotes added, one with a single AdaptationSet would fail.
 
-**Fix:** Use `count(child::dash:AdaptationSet) > 1`.
+**Fix:** Use `xs:duration('PT0S')` and `count(child::dash:AdaptationSet) > 1`.
+
+Already reported as [#789](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/789),
+whose test runs showed that the check never fires.
 
 ### 4. SCH-41 ignores SegmentTemplate inheritance
 
@@ -143,6 +151,8 @@ and `dash:MPD/@timeShiftBufferDepth` is relative to SegmentBase, so it is empty.
 **Effect:** A segment-level @timeShiftBufferDepth smaller than the MPD's is never reported.
 
 **Fix:** Compare `@timeShiftBufferDepth` with `ancestor::dash:MPD/@timeShiftBufferDepth` as durations.
+
+Already reported as [#789](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/789).
 
 ### 6. SCH-53 adds duration components without unit conversion
 
@@ -232,6 +242,8 @@ comma-separated list that is compared as a whole.
 
 **Fix:** Correct both names.
 
+Already reported as [#789](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/789).
+
 ### 13. SCH-100, SCH-111 and SCH-113 compare profile lists as substrings
 
 **Where:** [schematron.sch#L404](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/schematron/schematron.sch#L404),
@@ -256,6 +268,8 @@ element that never exists. The value test
 **Effect:** Every AdaptationSet of an MPD with the IOP on-demand profile fails.
 
 **Fix:** Use `@subsegmentStartsWithSAP = ('1', '2')`.
+
+Already reported as [#789](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/789).
 
 ### 15. SCH-110 raises a type error when @codecs is on several levels
 
@@ -333,17 +347,28 @@ and `http://dashif.org/guidlines/dash-if-ondemand`.
 
 **Fix:** Use `isoff-live` and `guidelines`.
 
-### 21. The AdaptationSet level check always fails for AVC
+Already reported as [#786](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/786).
 
-**Where:** [app/Modules/IOP/Segments/CrossAdaptation.php#L113-L130](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/IOP/Segments/CrossAdaptation.php#L113-L130)
+### 21. The AdaptationSet level and profile checks skip AVC
 
-**Problem:** For AVC, the level from @codecs is two hex digits (`1f`), but it is
-compared with `"L" . $maxLevel` (`L31`). Without @codecs on the AdaptationSet,
-the comparison is with an empty string.
+**Where:** [app/Modules/IOP/Segments/CrossAdaptation.php#L77-L82](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/IOP/Segments/CrossAdaptation.php#L77-L82)
+and [#L113-L130](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/IOP/Segments/CrossAdaptation.php#L113-L130)
 
-**Effect:** Every AVC AdaptationSet fails, as does any AdaptationSet with @codecs only on Representations.
+**Problem:** For AVC, the code reads `level_idc` and `profile_idc`, but the keys
+are `AVCLevelIndication` and `AVCProfileIndication`, so it finds no level or
+profile. Behind that, the level from @codecs is two hex digits (`1f`), but it is
+compared with `"L" . $maxLevel` (`L31`). For AVC and HEVC, an AdaptationSet
+without @codecs is compared with an empty string.
 
-**Fix:** Convert the hex level, and skip AdaptationSets without @codecs.
+**Effect:** The level, profile and edit list checks are skipped for AVC. With only
+the keys corrected, the level check would fail for every AVC AdaptationSet. HEVC
+AdaptationSets with @codecs only on the Representations fail.
+
+**Fix:** Use the AVC keys, convert the hex level, and skip AdaptationSets without
+@codecs.
+
+Already reported as [#792](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/792),
+whose test runs showed that AVC is skipped.
 
 ## CMAF module
 
@@ -856,6 +881,8 @@ fragments are never found.
 **Fix:** Compare `$tfdtBoxes[$index]->decodeTime`, with the durations of bug 23
 fixed.
 
+Already reported in a [comment on #772](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/772#issuecomment-7996891505).
+
 ### 53. @maxWidth and @maxHeight are compared with every track
 
 **Where:** [DASHProfile.php#L153-L166](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/LowLatency/Segments/DASHProfile.php#L153-L166)
@@ -1003,6 +1030,9 @@ allow years and months.
 
 **Fix:** Require `$tPos !== false && $mPos > $tPos` for an `M`, and correct the
 attribute name.
+
+The months are already reported as [#790](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/790),
+the attribute name is not.
 
 ## Other projects
 
