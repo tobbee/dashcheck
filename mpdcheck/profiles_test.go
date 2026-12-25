@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tobbee/dashcheck/report"
 	"github.com/tobbee/dashcheck/spec"
 )
 
@@ -41,6 +42,7 @@ func TestProfileRules(t *testing.T) {
      profiles="urn:mpeg:dash:profile:isoff-on-demand:2011,`, []string{"MPD-DYN-TSBD", "MPD-DYN-UTCTIMING", "MPD-IOP-LIVE", "MPD-IOP-ONDEMAND", "MPD-IOP-ONDEMAND",
 			"MPD-IOP-ONDEMAND", "MPD-IOP-ONDEMAND", "MPD-IOP-ONDEMAND", "MPD-PROFILE-TYPE"}},
 		{"static with TSBD", `minBufferTime="PT2S">`, `minBufferTime="PT2S" timeShiftBufferDepth="PT30S">`, []string{"MPD-IOP-STATIC"}},
+		{"duration in months", `mediaPresentationDuration="PT8S"`, `mediaPresentationDuration="P0Y0M0DT8S"`, []string{"MPD-IOP-DURATION-YM"}},
 		{"no segmentAlignment", `lang="en" segmentAlignment="true"`, `lang="en"`, []string{"MPD-IOP-LIVE"}},
 		{"video without par", ` par="16:9"`, "", []string{"MPD-IOP-VIDEO"}},
 		{"video without sar", ` sar="1:1"`, "", []string{"MPD-IOP-VIDEO", "MPD-IOP-VIDEO"}},
@@ -150,6 +152,41 @@ func TestProfileChoice(t *testing.T) {
 			slices.Sort(got)
 			if !slices.Equal(got, c.want) {
 				t.Errorf("got %v, want %v\n%v", got, c.want, findings)
+			}
+		})
+	}
+}
+
+// TestDurationSeverity checks that years and months in a duration are an error
+// for the DASH-IF IOP profiles, signalled or chosen, and else a warning.
+func TestDurationSeverity(t *testing.T) {
+	iop := strings.Replace(iopMPD, `mediaPresentationDuration="PT8S"`, `mediaPresentationDuration="P1M"`, 1)
+	live := strings.Replace(liveMPD, `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth="P1M"`, 1)
+	cases := []struct {
+		name, mpd, choice string
+		want              *report.Rule
+	}{
+		{"iop signalled", iop, "auto", RuleIOPDurationYM},
+		{"iop not signalled", live, "auto", RuleDurationYM},
+		{"iop chosen", live, "iop", RuleIOPDurationYM},
+		{"iop not chosen", iop, "none", RuleDurationYM},
+		{"MPD that cannot be parsed", strings.Replace(iop, `minBufferTime="PT2S"`, `minBufferTime="-PT2S"`, 1), "auto", RuleDurationYM},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sel, err := spec.Parse(c.choice)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, findings := CheckWith([]byte(c.mpd), "https://example.com/Manifest.mpd", sel)
+			var got []string
+			for _, f := range findings {
+				if strings.HasSuffix(f.Rule, "-DURATION-YM") {
+					got = append(got, f.Rule+" "+f.Severity.String())
+				}
+			}
+			if want := []string{c.want.ID + " " + c.want.Severity.String()}; !slices.Equal(got, want) {
+				t.Errorf("got %v, want %v", got, want)
 			}
 		})
 	}

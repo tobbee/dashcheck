@@ -3500,6 +3500,7 @@
    "text": "MPD fields having datatype xs:duration shall not use year or month units",
    "status": "done",
    "rules": [
+    "MPD-IOP-DURATION-YM",
     "MPD-DURATION-YM"
    ],
    "note": ""

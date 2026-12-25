@@ -28,6 +28,8 @@ const (
 
 	refProfiles = "ISO/IEC 23009-1 8"
 	refIOP      = "DASH-IF IOP 3.2"
+
+	refIOPDuration = "DASH-IF IOP v4.3 3.2.7.4"
 )
 
 var (
@@ -65,6 +67,10 @@ var (
 	RuleIOPMinBuffer = report.Register(report.Rule{
 		ID: "MPD-IOP-MINBUFFER", Severity: report.Error,
 		Desc: "An IOP MPD must have @minBufferTime", SpecRef: "DASH-IF IOP 3.10.2",
+	})
+	RuleIOPDurationYM = report.Register(report.Rule{
+		ID: "MPD-IOP-DURATION-YM", Severity: report.Error,
+		Desc: "xs:duration values in an IOP MPD must not use years or months", SpecRef: refIOPDuration,
 	})
 	RuleIOPSwitching = report.Register(report.Rule{
 		ID: "MPD-IOP-SWITCHING", Severity: report.Error,
