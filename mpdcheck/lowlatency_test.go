@@ -77,6 +77,16 @@ func TestLowLatencyMimeType(t *testing.T) {
 }
 
 func TestLowLatencyRules(t *testing.T) {
+	const (
+		sd = `<ServiceDescription id="0">
+    <Latency referenceId="0" target="3000" min="2000" max="6000"/>
+    <PlaybackRate min="0.96" max="1.04"/>
+  </ServiceDescription>`
+		period       = `<Period id="p0" start="PT0S">`
+		sdThenPeriod = sd + "\n  " + period
+		rateOnly     = `<PlaybackRate min="0.96" max="1.04"/></ServiceDescription>`
+		firstPeriod  = `<Period id="first" start="PT0S" duration="PT10S">`
+	)
 	cases := []struct {
 		name     string
 		old, new string
@@ -87,6 +97,11 @@ func TestLowLatencyRules(t *testing.T) {
 		{"no leap seconds", `<LeapSecondInformation availabilityStartLeapOffset="37"/>`, "", []string{"MPD-LL-LEAPSECOND"}},
 		{"no service description", `<Latency referenceId="0" target="3000" min="2000" max="6000"/>`, "", []string{"MPD-LL-SERVICEDESC"}},
 		{"no min max", ` min="2000" max="6000"`, "", []string{"MPD-LL-SERVICEDESC-OPTIONAL"}},
+		{"service description in the Period", sdThenPeriod, period + sd, nil},
+		{"Period description without Latency overrides the MPD's", period, period + `<ServiceDescription id="1">` + rateOnly, []string{"MPD-LL-SERVICEDESC"}},
+		{"Period description with another scope", period, period + `<ServiceDescription id="1"><Scope schemeIdUri="urn:example:scope"/>` + rateOnly, nil},
+		{"service description in one of two Periods", sdThenPeriod, firstPeriod + sd + `</Period><Period id="p0" start="PT10S">`, []string{"MPD-LL-SERVICEDESC"}},
+		{"resync dT above half of the Period's target", period, period + strings.Replace(sd, `target="3000"`, `target="1500"`, 1), []string{"MPD-LL-RESYNC", "MPD-LL-RESYNC"}},
 		{"head utc only", `utc:http-iso:2014" value="https://time.akamai.com/?iso&amp;ms"/>
   <Leap`, `utc:http-head:2014" value="https://time.akamai.com/?iso&amp;ms"/>
   <Leap`, []string{"MPD-LL-UTCTIMING"}},
@@ -102,6 +117,10 @@ func TestLowLatencyRules(t *testing.T) {
       </ProducerReferenceTime>`, []string{"MPD-LL-PRT"}},
 		{"chunked without ato", ` availabilityTimeOffset="1.5"`, "", []string{"MPD-LL-CHUNKED", "MPD-LL-CHUNKED"}},
 		{"ato without atc", ` availabilityTimeComplete="false"`, "", []string{"MPD-LL-CHUNKED", "MPD-LL-CHUNKED"}},
+		{"atc on BaseURL", `<SegmentTemplate timescale="1000000" duration="2000000" availabilityTimeOffset="1.5" availabilityTimeComplete="false"`, `<BaseURL availabilityTimeComplete="false">media/</BaseURL>
+      <SegmentTemplate timescale="1000000" duration="2000000" availabilityTimeOffset="1.5"`, nil},
+		{"atc true on SegmentTemplate, false on BaseURL", `<SegmentTemplate timescale="1000000" duration="2000000" availabilityTimeOffset="1.5" availabilityTimeComplete="false"`, `<BaseURL availabilityTimeComplete="false">media/</BaseURL>
+      <SegmentTemplate timescale="1000000" duration="2000000" availabilityTimeOffset="1.5" availabilityTimeComplete="true"`, []string{"MPD-LL-CHUNKED", "MPD-LL-CHUNKED"}},
 		{"no alignment", ` segmentAlignment="true"`, "", []string{"MPD-LL-ALIGNMENT"}},
 		{"resync marker", `marker="true"`, `marker="false"`, []string{"MPD-LL-RESYNC-VALUE", "MPD-LL-RESYNC-VALUE"}},
 		{"resync type 3 on lowest", `type="2" dT`, `type="3" dT`, []string{"MPD-LL-RESYNC-VALUE"}},

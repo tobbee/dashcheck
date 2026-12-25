@@ -273,7 +273,7 @@ func Reps(md *m.MPD, mpdURL string) ([]*Rep, []report.Finding) {
 					ContainerProfiles:   containerProfiles(rep.ContainerProfiles, as.ContainerProfiles),
 					Roles:               as.Roles,
 					ASCodecs:            as.Codecs,
-					TargetLatency:       targetLatency(md),
+					TargetLatency:       targetLatency(md, p),
 					ContentProtections:  ResolveContentProtections(slices.Concat(as.ContentProtections, rep.ContentProtections), cpSources),
 					AudioChannelConfigs: firstElements(rep.AudioChannelConfigurations, as.AudioChannelConfigurations),
 					Essentials:          slices.Concat(as.EssentialProperties, rep.EssentialProperties),
@@ -302,6 +302,7 @@ func Reps(md *m.MPD, mpdURL string) ([]*Rep, []report.Finding) {
 					LastPeriod:          pi == len(md.Periods)-1,
 					TSBD:                tsbd,
 					ATO:                 baseURLATO(md.BaseURL, p.BaseURLs, as.BaseURLs, rep.BaseURLs),
+					ATC:                 baseURLATC(md.BaseURL, p.BaseURLs, as.BaseURLs, rep.BaseURLs),
 					repID:               rep.Id,
 				}
 				findings = append(findings, r.setAddressing(p, as, rep)...)
@@ -325,8 +326,35 @@ func Reps(md *m.MPD, mpdURL string) ([]*Rep, []report.Finding) {
 // ProfileLowLatency is the DASH-IF low-latency profile.
 const ProfileLowLatency = "http://www.dashif.org/guidelines/low-latency-live-v5"
 
-func targetLatency(md *m.MPD) float64 {
+// ServiceDescriptions returns the ServiceDescription elements that apply to a
+// Period: its own, and those of the MPD with another scope (ISO/IEC 23009-1
+// 5.3.2.2).
+func ServiceDescriptions(md *m.MPD, p *m.Period) []*m.ServiceDescriptionType {
+	sds := slices.Clone(p.ServiceDescriptions)
 	for _, sd := range md.ServiceDescription {
+		if !slices.ContainsFunc(p.ServiceDescriptions, func(own *m.ServiceDescriptionType) bool { return sameScope(own, sd) }) {
+			sds = append(sds, sd)
+		}
+	}
+	return sds
+}
+
+// sameScope reports whether two ServiceDescriptions have the same Scope
+// elements, in any order.
+func sameScope(a, b *m.ServiceDescriptionType) bool {
+	scopes := func(sd *m.ServiceDescriptionType) []string {
+		var s []string
+		for _, d := range sd.Scopes {
+			s = append(s, string(d.SchemeIdUri)+" "+d.Value)
+		}
+		slices.Sort(s)
+		return slices.Compact(s)
+	}
+	return slices.Equal(scopes(a), scopes(b))
+}
+
+func targetLatency(md *m.MPD, p *m.Period) float64 {
+	for _, sd := range ServiceDescriptions(md, p) {
 		for _, l := range sd.Latencies {
 			if l.Target != nil {
 				return float64(*l.Target) / 1000
@@ -367,7 +395,9 @@ func (r *Rep) setAddressing(p *m.Period, as *m.AdaptationSetType, rep *m.Represe
 			r.PTO = *t.PresentationTimeOffset
 		}
 		r.ATO += float64(t.AvailabilityTimeOffset)
-		r.ATC = t.AvailabilityTimeComplete
+		if t.AvailabilityTimeComplete != nil {
+			r.ATC = t.AvailabilityTimeComplete // takes precedence over BaseURL (ISO/IEC 23009-1 Table 35)
+		}
 		r.Media = t.Media
 		hasTime := containsID(t.Media, "Time")
 		hasNumber := containsID(t.Media, "Number")
@@ -745,14 +775,28 @@ func resolveBase(base *url.URL, bases []*m.BaseURLType, path string) (*url.URL, 
 	return base.ResolveReference(ref), nil
 }
 
+// baseURLATO returns the sum of BaseURL@availabilityTimeOffset over all levels
+// (ISO/IEC 23009-1 5.3.9.5.3).
 func baseURLATO(levels ...[]*m.BaseURLType) float64 {
 	ato := 0.0
 	for _, l := range levels {
-		if len(l) > 0 && l[0].AvailabilityTimeOffset != 0 {
-			ato = float64(l[0].AvailabilityTimeOffset)
+		if len(l) > 0 {
+			ato += float64(l[0].AvailabilityTimeOffset)
 		}
 	}
 	return ato
+}
+
+// baseURLATC returns the effective BaseURL@availabilityTimeComplete, nil if
+// absent. It is false if it is false on any level (ISO/IEC 23009-1 5.3.9.5.3).
+func baseURLATC(levels ...[]*m.BaseURLType) *bool {
+	var atc *bool
+	for _, l := range levels {
+		if len(l) > 0 && l[0].AvailabilityTimeComplete != nil && (atc == nil || *atc) {
+			atc = l[0].AvailabilityTimeComplete
+		}
+	}
+	return atc
 }
 
 // IsRemote reports whether a Period is a remote element (ISO/IEC 23009-1

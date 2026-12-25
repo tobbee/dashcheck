@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (dash-mpd v0.19.1). mp4ff is updated to v0.65.0.
 - MPD-XSD accepts an `xsi:schemaLocation` that is not namespace/location pairs, as XSD does, and
   words some messages more exactly (jacoelho/xsd v0.7.8).
+- `BaseURL@availabilityTimeComplete` is taken into account, so MPD-LL-CHUNKED accepts chunks signalled on
+  the BaseURL. `BaseURL@availabilityTimeOffset` values on several levels are added up.
+- MPD-LL-SERVICEDESC and the checks against the target latency use the ServiceDescription of the Period.
 
 ## [0.3.1] - 2026-10-28
 

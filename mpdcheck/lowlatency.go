@@ -138,8 +138,8 @@ func llMimeTypeOK(mimeType, contentType string) bool {
 	return false
 }
 
-func targetLatency(md *m.MPD) (ms uint32, ok bool) {
-	for _, sd := range md.ServiceDescription {
+func targetLatency(md *m.MPD, p *m.Period) (ms uint32, ok bool) {
+	for _, sd := range addressing.ServiceDescriptions(md, p) {
 		for _, l := range sd.Latencies {
 			if l.Target != nil {
 				return *l.Target, true
@@ -167,7 +167,7 @@ func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
 		f = append(f, RuleLLLeapSecond.New(mpdLoc, "no LeapSecondInformation"))
 	}
 	// LL-10
-	f = append(f, checkServiceDescription(md, mpdLoc)...)
+	f = append(f, checkServiceDescriptions(md, mpdLoc)...)
 	// LL-11
 	if !slices.ContainsFunc(md.UTCTimings, func(u *m.DescriptorType) bool {
 		switch u.SchemeIdUri {
@@ -178,13 +178,13 @@ func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
 	}) {
 		f = append(f, RuleLLUTCTiming.New(mpdLoc, "no UTCTiming with http-xsdate, http-iso or http-ntp"))
 	}
-	target, hasTarget := targetLatency(md)
 	prtIDs := map[uint32]prtRef{}
 	byAS := map[string][]*addressing.Rep{}
 	for _, r := range reps {
 		byAS[r.ASPath] = append(byAS[r.ASPath], r)
 	}
 	for pi, p := range md.Periods {
+		target, hasTarget := targetLatency(md, p)
 		for ai, as := range p.AdaptationSets {
 			asPath := fmt.Sprintf("Period[%d]/AdaptationSet[%d]", pi, ai)
 			loc := report.Location{Path: asPath}
@@ -243,11 +243,28 @@ func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
 	return f
 }
 
-func checkServiceDescription(md *m.MPD, loc report.Location) []report.Finding {
-	if len(md.ServiceDescription) == 0 {
+// checkServiceDescriptions checks the ServiceDescription elements of each
+// Period that has its own, and once those of the MPD if other Periods use them.
+func checkServiceDescriptions(md *m.MPD, mpdLoc report.Location) []report.Finding {
+	var f []report.Finding
+	mpdChecked := false
+	for pi, p := range md.Periods {
+		if len(p.ServiceDescriptions) > 0 {
+			loc := report.Location{Path: fmt.Sprintf("Period[%d]", pi)}
+			f = append(f, checkServiceDescription(addressing.ServiceDescriptions(md, p), loc)...)
+		} else if !mpdChecked {
+			mpdChecked = true
+			f = append(f, checkServiceDescription(md.ServiceDescription, mpdLoc)...)
+		}
+	}
+	return f
+}
+
+func checkServiceDescription(sds []*m.ServiceDescriptionType, loc report.Location) []report.Finding {
+	if len(sds) == 0 {
 		return []report.Finding{RuleLLServiceDescription.New(loc, "no ServiceDescription")}
 	}
-	for _, sd := range md.ServiceDescription {
+	for _, sd := range sds {
 		for _, l := range sd.Latencies {
 			if l.Target == nil {
 				continue

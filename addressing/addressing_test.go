@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -208,6 +209,123 @@ func TestLowLatency(t *testing.T) {
 			}
 			if reps[0].LowLatency != c.want {
 				t.Errorf("LowLatency %v, want %v", reps[0].LowLatency, c.want)
+			}
+		})
+	}
+}
+
+func TestAvailabilityTimeComplete(t *testing.T) {
+	const (
+		atcTrue  = ` availabilityTimeComplete="true"`
+		atcFalse = ` availabilityTimeComplete="false"`
+	)
+	cases := []struct {
+		name                       string
+		mpdBase, asBase, tmplAttrs string
+		want                       string
+	}{
+		{"absent", "", "", "", "absent"},
+		{"BaseURL", "", atcFalse, "", "false"},
+		{"BaseURL true", "", atcTrue, "", "true"},
+		{"MPD BaseURL", atcFalse, "", "", "false"},
+		{"false on the upper level", atcFalse, atcTrue, "", "false"},
+		{"false on the lower level", atcTrue, atcFalse, "", "false"},
+		{"SegmentTemplate", "", "", atcFalse, "false"},
+		{"SegmentTemplate true over BaseURL", "", atcFalse, atcTrue, "true"},
+		{"SegmentTemplate false over BaseURL", "", atcTrue, atcFalse, "false"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="dynamic" profiles="urn:mpeg:dash:profile:isoff-live:2011" availabilityStartTime="2026-01-01T00:00:00Z" minBufferTime="PT2S">
+<BaseURL` + c.mpdBase + `>live/</BaseURL>
+<Period start="PT0S"><AdaptationSet><BaseURL` + c.asBase + `>video/</BaseURL>
+<SegmentTemplate timescale="1000" duration="2000" media="$Number$.m4s" availabilityTimeOffset="1.5"` + c.tmplAttrs + `/>
+<Representation id="a" bandwidth="1"/>
+</AdaptationSet></Period></MPD>`
+			reps, findings := Reps(mustReadMPD(t, s), "https://example.com/m.mpd")
+			if len(findings) != 0 || len(reps) != 1 {
+				t.Fatal(findings)
+			}
+			got := "absent"
+			if reps[0].ATC != nil {
+				got = strconv.FormatBool(*reps[0].ATC)
+			}
+			if got != c.want {
+				t.Errorf("ATC %s, want %s", got, c.want)
+			}
+			if ll := c.want == "false"; reps[0].LowLatency != ll {
+				t.Errorf("LowLatency %v, want %v", reps[0].LowLatency, ll)
+			}
+		})
+	}
+}
+
+func TestAvailabilityTimeOffset(t *testing.T) {
+	cases := []struct {
+		name                                  string
+		mpdBase, periodBase, asBase, tmplAttr string
+		want                                  float64
+	}{
+		{"absent", "", "", "", "", 0},
+		{"one BaseURL", "", "", ` availabilityTimeOffset="1"`, "", 1},
+		{"all levels", ` availabilityTimeOffset="4"`, ` availabilityTimeOffset="2"`, ` availabilityTimeOffset="1"`, ` availabilityTimeOffset="0.5"`, 7.5},
+		{"INF", "", ` availabilityTimeOffset="INF"`, ` availabilityTimeOffset="1"`, "", math.Inf(1)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="dynamic" profiles="urn:mpeg:dash:profile:isoff-live:2011" availabilityStartTime="2026-01-01T00:00:00Z" minBufferTime="PT2S">
+<BaseURL` + c.mpdBase + `>live/</BaseURL>
+<Period start="PT0S"><BaseURL` + c.periodBase + `>p0/</BaseURL><AdaptationSet><BaseURL` + c.asBase + `>video/</BaseURL>
+<SegmentTemplate timescale="1000" duration="2000" media="$Number$.m4s"` + c.tmplAttr + `/>
+<Representation id="a" bandwidth="1"/>
+</AdaptationSet></Period></MPD>`
+			reps, findings := Reps(mustReadMPD(t, s), "https://example.com/m.mpd")
+			if len(findings) != 0 || len(reps) != 1 {
+				t.Fatal(findings)
+			}
+			if reps[0].ATO != c.want {
+				t.Errorf("ATO %v, want %v", reps[0].ATO, c.want)
+			}
+		})
+	}
+}
+
+// TestTargetLatency checks that a ServiceDescription of the Period replaces
+// those of the MPD with the same scope.
+func TestTargetLatency(t *testing.T) {
+	sd := func(content string) string { return "<ServiceDescription>" + content + "</ServiceDescription>" }
+	const (
+		scopeA = `<Scope schemeIdUri="urn:example:a"/>`
+		scopeB = `<Scope schemeIdUri="urn:example:b"/>`
+		three  = `<Latency target="3000"/>`
+		five   = `<Latency target="5000"/>`
+		rate   = `<PlaybackRate min="0.9" max="1.1"/>`
+	)
+	cases := []struct {
+		name        string
+		mpd, period string
+		want        float64
+	}{
+		{"none", "", "", 0},
+		{"MPD", sd(three), "", 3},
+		{"Period", "", sd(five), 5},
+		{"Period over MPD", sd(three), sd(five), 5},
+		{"Period without Latency, same scope", sd(three), sd(rate), 0},
+		{"Period without Latency, other scope", sd(three), sd(scopeA + rate), 3},
+		{"same scopes in another order", sd(scopeA + scopeB + three), sd(scopeB + scopeA + rate), 0},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT8S" profiles="x" minBufferTime="PT2S">` + c.mpd + `
+<Period>` + c.period + `<AdaptationSet><SegmentTemplate timescale="1000" duration="2000" media="$Number$.m4s"/>
+<Representation id="a" bandwidth="1"/>
+</AdaptationSet></Period></MPD>`
+			reps, findings := Reps(mustReadMPD(t, s), "https://example.com/m.mpd")
+			if len(findings) != 0 || len(reps) != 1 {
+				t.Fatal(findings)
+			}
+			if reps[0].TargetLatency != c.want {
+				t.Errorf("TargetLatency %v, want %v", reps[0].TargetLatency, c.want)
 			}
 		})
 	}
