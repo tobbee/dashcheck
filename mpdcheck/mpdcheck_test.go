@@ -82,7 +82,11 @@ func TestRules(t *testing.T) {
 		{"segment sequence", `r="2"/>
           <S d="180000"/>`, `r="2" k="1"/>
           <S d="360000" k="2"/>`, []string{"MPD-MAXSEGDUR", "MPD-SSR-SIGNAL", "MPD-SSR-SIGNAL"}},
-		{"duration in months", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth="P1M"`, []string{"MPD-DURATION-YM", "MPD-PARSE"}}, // dash-mpd rejects Y and M
+		{"duration in months", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth="P1M"`, []string{"MPD-DURATION-YM"}},
+		{"duration with zero years", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth="P0Y0M0DT1M"`, []string{"MPD-DURATION-YM"}},
+		{"duration in months with whitespace", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth=" P1M "`, []string{"MPD-DURATION-YM"}},
+		{"duration in months in single quotes", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth='P1M'`, []string{"MPD-DURATION-YM"}},
+		{"duration with whitespace", `timeShiftBufferDepth="PT1M"`, `timeShiftBufferDepth=" PT1M "`, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

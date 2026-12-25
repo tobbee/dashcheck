@@ -1,7 +1,7 @@
 aqwari.net/xml v0.0.0-20210331023308-d9421b293817 h1:+3Rh5EaTzNLnzWx3/uy/mAaH/dGI7svJ6e0oOIDcPuE=
 aqwari.net/xml v0.0.0-20210331023308-d9421b293817/go.mod h1:c7kkWzc7HS/t8Q2DcVY8P2d1dyWNEhEVT5pL0ZHO11c=
-github.com/Eyevinn/dash-mpd v0.19.1 h1:tz6pXvSnEyuwXh2s+a6TlxIpu1mHyrKDC0k9aAHLzAo=
-github.com/Eyevinn/dash-mpd v0.19.1/go.mod h1:JcVboFRgbxl5gK/ppYzS5z35VsRi8wbwiZIOpDy6zmA=
+github.com/Eyevinn/dash-mpd v0.20.0 h1:lJiDRSrtUqaxx+SqIYRiX+e08zNnzNtuvPolQPFSMg4=
+github.com/Eyevinn/dash-mpd v0.20.0/go.mod h1:JcVboFRgbxl5gK/ppYzS5z35VsRi8wbwiZIOpDy6zmA=
 github.com/Eyevinn/mp4ff v0.65.0 h1:hvYXgFMVeVR+maOtpQOIbPJ/JkyFBNQEvp8R0WkDXr8=
 github.com/Eyevinn/mp4ff v0.65.0/go.mod h1:97zsDIJUiDTYqKpqq/b1K9foamxXmvsgE4GdPrPK3ks=
 github.com/barkimedes/go-deepcopy v0.0.0-20220514131651-17c30cfc62df h1:GSoSVRLoBaFpOOds6QyY1L8AX7uoY+Ln3BHc22W40X0=
