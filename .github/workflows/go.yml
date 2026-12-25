@@ -5,13 +5,17 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: # runs the macOS job, see the matrix
 
 jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS only when started by hand, while GitHub is short of arm64 runners:
+        # https://github.com/orgs/community/discussions/211885
+        # Restore [ubuntu-latest, macos-latest, windows-latest] when that is over.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
         go-version: ["1.27"]
     defaults:
       run:
