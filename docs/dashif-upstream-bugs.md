@@ -71,6 +71,7 @@ yet unless stated.
 | 56 | SCH-55, SCH-56 | ContentProtection @value checked only by its length | Verified in code and spec |
 | 57 | CMAF LegacyInitialization | Counts senc boxes against moof boxes | Verified in code and spec |
 | 58 | SCH-22 | Forbids common attributes on both levels | Verified in spec |
+| 59 | IOP-1 | Accepts months without a time part, misspells @maxSubsegmentDuration | Verified in code |
 
 ## Manifest handling
 
@@ -984,6 +985,24 @@ Representations, such as 20 of the CTA WAVE test vectors that give @mimeType on
 both levels.
 
 **Fix:** Remove the assertion, or report it as information.
+
+### 59. IOP-1 accepts months without a time part
+
+**Where:** [Common.php#L99](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/IOP/MPD/Common.php#L99)
+and [Common.php#L112-L118](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/IOP/MPD/Common.php#L112-L118)
+
+**Problem:** An `M` counts as minutes if its position is greater than that of
+the `T`. Without a `T`, `strpos` returns `false`, and PHP evaluates
+`$mPos > false` as true, so the months of `P1M` or `P1M2D` count as minutes.
+The list of MPD attributes also has `maxSubSegmentDuration`, but the attribute
+is @maxSubsegmentDuration, so it is never checked.
+
+**Effect:** Durations with months and no time part, and any value of
+@maxSubsegmentDuration, pass although DASH-IF IOP v4.3 clause 3.2.7.4 does not
+allow years and months.
+
+**Fix:** Require `$tPos !== false && $mPos > $tPos` for an `M`, and correct the
+attribute name.
 
 ## Other projects
 

@@ -202,7 +202,7 @@ Checks of the [DASH-IF Conformance tool](https://github.com/Dash-Industry-Forum/
 
 | ID | Check | Status | dashcheck rules | Note |
 |---|---|---|---|---|
-| IOP-1 | `3.2.7.4`: MPD fields having datatype xs:duration shall not use year or month units | done | MPD-DURATION-YM |  |
+| IOP-1 | `3.2.7.4`: MPD fields having datatype xs:duration shall not use year or month units | done | MPD-IOP-DURATION-YM, MPD-DURATION-YM |  |
 | IOP-2 | `3.10.3`: SegmentTemplate@media attribute SHALL be present | done | ADDR-TEMPLATE |  |
 | IOP-3 | `3.10.4`: @profiles signalling SHALL be present in each Period | n/a |  | Period@profiles is not in the 6th edition schema, which rejects it |
 | IOP-4 | `3.10.3`: SegmentTemplate@indexRange attribute SHALL be present | done | MPD-IOP-ONDEMAND |  |

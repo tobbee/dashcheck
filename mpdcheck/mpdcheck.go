@@ -103,7 +103,7 @@ var (
 	})
 	RuleDurationYM = report.Register(report.Rule{
 		ID: "MPD-DURATION-YM", Severity: report.Warning,
-		Desc: "xs:duration values should not use years or months, whose length varies", SpecRef: "DASH-IF IOP",
+		Desc: "xs:duration values should not use years or months, whose length varies", SpecRef: refIOPDuration,
 	})
 )
 
@@ -120,9 +120,9 @@ func CheckWith(data []byte, mpdURL string, sel spec.Selection) (*m.MPD, []report
 	if err != nil {
 		findings = append(findings, RuleParse.New(report.Location{URL: mpdURL}, "schema setup failed: %v", err))
 	}
-	findings = append(findings, checkDurations(data)...)
 	md, err := m.ReadFromString(string(data))
 	if err != nil {
+		findings = append(findings, checkDurations(data, RuleDurationYM)...)
 		findings = append(findings, RuleParse.New(report.Location{URL: mpdURL}, "%v", err))
 		return nil, findings
 	}
@@ -130,6 +130,11 @@ func CheckWith(data []byte, mpdURL string, sel spec.Selection) (*m.MPD, []report
 		findings = append(findings, RuleProfileChosen.New(report.Location{Path: "MPD"},
 			"MPD@profiles does not signal %s (%s); checked as if it did", p.Title, p.Signal()))
 	}
+	durationRule := RuleDurationYM
+	if profiles(splitProfiles(string(md.Profiles))).iop() {
+		durationRule = RuleIOPDurationYM
+	}
+	findings = append(findings, checkDurations(data, durationRule)...)
 	findings = append(findings, Rules(md)...)
 	findings = append(findings, structureRules(md)...)
 	findings = append(findings, profileRules(md)...)
@@ -374,9 +379,9 @@ var (
 	durationRe = regexp.MustCompile(`^-?P(\d+(\.\d+)?[YMWD])*(T(\d+(\.\d+)?[HMS])*)?$`)
 )
 
-// checkDurations finds xs:duration values with year or month components.
+// checkDurations reports xs:duration values with year or month components as rule.
 // It works on the raw text since the parsed model has converted durations.
-func checkDurations(data []byte) []report.Finding {
+func checkDurations(data []byte, rule *report.Rule) []report.Finding {
 	var f []report.Finding
 	for _, idx := range attrRe.FindAllSubmatchIndex(data, -1) {
 		name := string(data[idx[2]:idx[3]])
@@ -387,7 +392,7 @@ func checkDurations(data []byte) []report.Finding {
 		datePart, _, _ := strings.Cut(val, "T")
 		if strings.ContainsAny(datePart, "YM") {
 			line := 1 + strings.Count(string(data[:idx[0]]), "\n")
-			f = append(f, RuleDurationYM.New(report.Location{Line: line}, "@%s=%q uses years or months", name, val))
+			f = append(f, rule.New(report.Location{Line: line}, "@%s=%q uses years or months", name, val))
 		}
 	}
 	return f

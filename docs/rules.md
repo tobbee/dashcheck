@@ -2,7 +2,7 @@
 
 <!-- Generated from the rule registry and dashif-checks.json by `go test ./internal/coverage -update`. Do not edit. -->
 
-All 268 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 66 rules marked **dashcheck** have no counterpart in that tool.
+All 269 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 66 rules marked **dashcheck** have no counterpart in that tool.
 
 | Group | Rules | dashcheck only |
 |---|---:|---:|
@@ -12,7 +12,7 @@ All 268 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | [Segment addressing](#segment-addressing) | 7 | 6 |
 | [Segments](#segments) | 32 | 14 |
 | [Live timing and HTTP](#live-timing-and-http) | 13 | 13 |
-| [DASH-IF IOP](#dash-if-iop) | 22 | 4 |
+| [DASH-IF IOP](#dash-if-iop) | 23 | 4 |
 | [CMAF](#cmaf) | 19 | 2 |
 | [Low latency](#low-latency) | 25 | 0 |
 | [DVB-DASH](#dvb-dash) | 56 | 1 |
@@ -20,7 +20,7 @@ All 268 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | [Dolby AC-4](#dolby-ac-4) | 7 | 0 |
 | [CTA WAVE](#cta-wave) | 3 | 0 |
 | [DASH-HLS interoperability (CTA-5005)](#dash-hls-interoperability-cta-5005) | 9 | 0 |
-| **Total** | **268** | **66** |
+| **Total** | **269** | **66** |
 
 ## MPD syntax
 
@@ -53,7 +53,7 @@ All 268 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | MPD-CP-ROBUSTNESS | error | The mp4protection and CA_descriptor ContentProtection must not have @robustness | ISO/IEC 23009-1 5.8.5.2.2, 5.8.5.2.3 | **dashcheck** |
 | MPD-CP-VALUE | error | ContentProtection @value must be a 4CC with an optional version for mp4protection and 4 lower-case hex digits for CA_descriptor | ISO/IEC 23009-1 5.8.5.2 | SCH-55, SCH-56 |
 | MPD-DURATION-MISSING | error | Without @minimumUpdatePeriod and a last Period@duration, MPD@mediaPresentationDuration must be present | ISO/IEC 23009-1 5.3.1 | SCH-3, SCH-6 |
-| MPD-DURATION-YM | warning | xs:duration values should not use years or months, whose length varies | DASH-IF IOP | IOP-1 |
+| MPD-DURATION-YM | warning | xs:duration values should not use years or months, whose length varies | DASH-IF IOP v4.3 3.2.7.4 | IOP-1 |
 | MPD-DYN-AST | error | A dynamic MPD must have @availabilityStartTime | ISO/IEC 23009-1 5.3.1 | SCH-1 |
 | MPD-DYN-PUBLISHTIME | error | A dynamic MPD must have @publishTime | ISO/IEC 23009-1 5.3.1 | SCH-2 |
 | MPD-DYN-TSBD | info | A dynamic MPD without @timeShiftBufferDepth has an infinite time-shift buffer | ISO/IEC 23009-1 5.3.1 | **dashcheck** |
@@ -186,6 +186,7 @@ All 268 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | MPD-IOP-CP | error | IOP ContentProtection must be on the AdaptationSet, and mp4protection must have cenc:default_KID | DASH-IF IOP 7 | SCH-115, SCH-116, SCH-117 |
 | MPD-IOP-CP-DRM | warning | IOP DRM ContentProtection descriptors (urn:uuid) should have a @value with the DRM name and version, and cenc:pssh (not required for FairPlay, as in IOP v5 Part 6) | DASH-IF IOP 7.7.2 | **dashcheck** |
 | MPD-IOP-DEPENDENCY | error | A Dolby Vision enhancement layer @dependencyId must refer to an earlier Representation | DASH-IF IOP 10 | SCH-110 |
+| MPD-IOP-DURATION-YM | error | xs:duration values in an IOP MPD must not use years or months | DASH-IF IOP v4.3 3.2.7.4 | IOP-1 |
 | MPD-IOP-LIVE | error | A dynamic IOP MPD must use the live profile, and live AdaptationSets must have @segmentAlignment true | DASH-IF IOP 3.2.2.2 | SCH-85, SCH-97 |
 | MPD-IOP-MIMETYPE | error | IOP AdaptationSets must use an allowed @mimeType, the same for all Representations | DASH-IF IOP 3.2.13 | SCH-99, SCH-104 |
 | MPD-IOP-MINBUFFER | error | An IOP MPD must have @minBufferTime | DASH-IF IOP 3.10.2 | SCH-86 |
