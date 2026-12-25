@@ -155,7 +155,7 @@
    "rules": [
     "MPD-PERIOD-ZERO"
    ],
-   "note": "upstream fails for any Period with @duration 0 and an AdaptationSet; dashcheck follows the message and warns when there is more than one"
+   "note": "upstream never fires because PT0S is not quoted; dashcheck follows the message and warns when there is more than one"
   },
   {
    "id": "SCH-15",
@@ -3567,7 +3567,7 @@
    "rules": [
     "SEG-IOP-ASCODECS"
    ],
-   "note": "upstream compares the AVC level in @codecs (hex) with L plus the decimal level, so it always fails for AVC, and it fails when the AdaptationSet has no @codecs"
+   "note": "upstream reads the wrong keys for AVC and skips it, and it fails for HEVC when the AdaptationSet has no @codecs"
   },
   {
    "id": "IOP-8",
