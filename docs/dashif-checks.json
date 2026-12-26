@@ -3826,7 +3826,7 @@
    "rules": [
     "MPD-LL-RESYNC"
    ],
-   "note": ""
+   "note": "a Resync of the AdaptationSet counts for all its Representations, with any @type: 9.X.6.2.8 recommends @type 0 for chunks"
   },
   {
    "id": "LL-16",
@@ -3857,9 +3857,10 @@
    "text": "One of the following should hold",
    "status": "done",
    "rules": [
+    "MPD-LL-RESYNC-VALUE",
     "SEG-LL-DURATION-RECOMMENDED"
    ],
-   "note": "upstream's second option is a stub that returns false; dashcheck warns when a chunked segment exceeds the target latency"
+   "note": "MPD-LL-RESYNC-VALUE checks both options with the signaled segment durations, for AdaptationSets with more than one chunked Representation; SEG-LL-DURATION-RECOMMENDED warns when a chunked segment exceeds the target latency. Upstream's second option is a stub that returns false"
   },
   {
    "id": "LL-19",
@@ -3979,9 +3980,10 @@
    "text": "Resync element SHALL/SHOULD be present (conditional)",
    "status": "done",
    "rules": [
-    "MPD-LL-RESYNC"
+    "MPD-LL-RESYNC",
+    "MPD-LL-RESYNC-VALUE"
    ],
-   "note": ""
+   "note": "item 7 b) of 9.X.4.5 is one of two options in a recommendation for AdaptationSets with more than one Representation, so dashcheck warns only if a), segments shorter than the target latency, does not hold either; upstream requires b) of all (bug 60)"
   },
   {
    "id": "LL-30",
@@ -3992,7 +3994,7 @@
    "rules": [
     "MPD-LL-RESYNC-VALUE"
    ],
-   "note": ""
+   "note": "only as part of item 7 b), for the lowest @bandwidth, see LL-29; upstream fails the @type 0 that 9.X.6.2.8 recommends for chunks (bug 60)"
   },
   {
    "id": "LL-31",
@@ -4003,7 +4005,7 @@
    "rules": [
     "MPD-LL-RESYNC-VALUE"
    ],
-   "note": "upstream compares with TRUE and always fails"
+   "note": "only as part of item 7 b), see LL-29; upstream compares with TRUE and always fails (bug 30)"
   },
   {
    "id": "LL-32",
@@ -4012,10 +4014,9 @@
    "text": "Resync element @dT SHOULD be lower than half the latency, and SHALL not exceed the target latency",
    "status": "done",
    "rules": [
-    "MPD-LL-RESYNC",
     "MPD-LL-RESYNC-VALUE"
    ],
-   "note": "dashcheck converts @dT from the Representation timescale to milliseconds; upstream compares the raw value"
+   "note": "only as part of item 7 b), see LL-29; dashcheck converts @dT from the Representation timescale to seconds, upstream compares the raw value"
   },
   {
    "id": "LL-33",
@@ -4024,9 +4025,9 @@
    "text": "@qualityRanking should be used",
    "status": "done",
    "rules": [
-    "MPD-LL-RESYNC"
+    "MPD-LL-RESYNC-VALUE"
    ],
-   "note": ""
+   "note": "only for the Representation that fulfils item 7 b), see LL-29"
   },
   {
    "id": "LL-34",

@@ -142,6 +142,11 @@ type Rep struct {
 	Essentials          []*m.DescriptorType        // EssentialProperty elements of the AdaptationSet and Representation
 	Supplementals       []*m.DescriptorType        // SupplementalProperty elements of the AdaptationSet and Representation
 	SegmentProfiles     string                     // effective @segmentProfiles
+	QualityRanking      *uint32                    // @qualityRanking, nil if absent
+	// Resyncs are the Resync elements of the AdaptationSet and the
+	// Representation. They add up: the AdaptationSet may describe the chunks
+	// and the Representation its random access points.
+	Resyncs []*m.ResyncType
 
 	tmpl  *m.SegmentTemplateType
 	list  *m.SegmentListType
@@ -280,6 +285,8 @@ func Reps(md *m.MPD, mpdURL string) ([]*Rep, []report.Finding) {
 					Supplementals:       slices.Concat(as.SupplementalProperties, rep.SupplementalProperties),
 					SequenceProperties:  firstElements(rep.SegmentSequenceProperties, as.SegmentSequenceProperties),
 					SegmentProfiles:     first(listOf4CC(rep.SegmentProfiles), listOf4CC(as.SegmentProfiles)),
+					QualityRanking:      rep.QualityRanking,
+					Resyncs:             slices.Concat(as.Resyncs, rep.Resyncs),
 					Profiles:            splitProfiles(first(string(rep.Profiles), string(as.Profiles), string(md.Profiles))),
 					BitstreamSwitching:  boolAttr(as.BitstreamSwitching, p.BitstreamSwitching),
 					ContentType:         string(as.ContentType),
@@ -524,6 +531,32 @@ func (r *Rep) Segments(from, to float64) ([]Segment, error) {
 	default:
 		return nil, fmt.Errorf("segment list not available for %s addressing", r.Kind)
 	}
+}
+
+// MaxSegmentDuration returns the longest segment duration in seconds that the
+// SegmentTemplate or SegmentList gives, for Segment Sequences that of the
+// whole sequence. It is 0 if unknown, as for SegmentBase and duration patterns.
+func (r *Rep) MaxSegmentDuration() float64 {
+	var stl *m.SegmentTimelineType
+	var duration *uint32
+	switch {
+	case r.tmpl != nil:
+		stl, duration = r.tmpl.SegmentTimeline, r.tmpl.Duration
+	case r.list != nil:
+		stl, duration = r.list.SegmentTimeline, r.list.Duration
+	}
+	if r.Timescale == 0 || r.durationPatterns() {
+		return 0
+	}
+	var ticks uint64
+	if stl != nil {
+		for _, s := range stl.S {
+			ticks = max(ticks, s.D)
+		}
+	} else if duration != nil {
+		ticks = uint64(*duration)
+	}
+	return float64(ticks) / float64(r.Timescale)
 }
 
 // MaxSegments limits the number of segments enumerated in one call.

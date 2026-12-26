@@ -243,8 +243,8 @@ All 269 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | MPD-LL-MODE | error | A low-latency AdaptationSet must be either chunked or segment based, not both | DASH-IF Low-Latency Modes 9.X.4.3 | LL-37 |
 | MPD-LL-PROFILE | warning | Low-latency presentations should signal the DASH-IF low-latency profile | DASH-IF Low-Latency Modes 9.X.4.1 | LL-1 |
 | MPD-LL-PRT | error | Each low-latency AdaptationSet needs a valid ProducerReferenceTime with a unique @id | DASH-IF Low-Latency Modes 9.X.4.3 | LL-5, LL-6 |
-| MPD-LL-RESYNC | warning | Chunked low-latency Representations should have a Resync element and @qualityRanking | DASH-IF Low-Latency Modes 9.X.4.5 | LL-15, LL-29, LL-32, LL-33 |
-| MPD-LL-RESYNC-VALUE | error | Resync elements need a valid @type, @marker true and @dT not above the target latency | DASH-IF Low-Latency Modes 9.X.4.5 | LL-30, LL-31, LL-32 |
+| MPD-LL-RESYNC | warning | Chunked low-latency Representations should have a Resync element, their own or that of the AdaptationSet | DASH-IF Low-Latency Modes 9.X.4.5 | LL-15, LL-29 |
+| MPD-LL-RESYNC-VALUE | warning | AdaptationSets with several chunked Representations should have segments shorter than the target latency, or a lowest-bandwidth Representation with @qualityRanking and a Resync with @type 1 or 2, @marker true and @dT within the target latency | DASH-IF Low-Latency Modes 9.X.4.5 | LL-18, LL-29, LL-30, LL-31, LL-32, LL-33 |
 | MPD-LL-SERVICEDESC | error | Low-latency presentations need a ServiceDescription with a target Latency | DASH-IF Low-Latency Modes 9.X.4.2 | LL-10 |
 | MPD-LL-SERVICEDESC-OPTIONAL | info | A low-latency ServiceDescription may give minimum and maximum latency and playback rates | DASH-IF Low-Latency Modes 9.X.4.2 | LL-10 |
 | MPD-LL-TIMELINE-REPEAT | warning | Consecutive S elements with the same duration should be combined with @r | DASH-IF Low-Latency Modes 9.X.4.5 | LL-39 |

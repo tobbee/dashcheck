@@ -72,6 +72,7 @@ yet unless stated.
 | 57 | CMAF LegacyInitialization | Counts senc boxes against moof boxes | Verified in code and spec |
 | 58 | SCH-22 | Forbids common attributes on both levels | Verified in spec |
 | 59 | IOP-1 | Accepts months without a time part, misspells @maxSubsegmentDuration | Already reported in part: #790 |
+| 60 | LL-29 to LL-33 | Reject the Resync @type 0 recommended for chunks, and require one of two options | Verified in code and spec |
 
 ## Manifest handling
 
@@ -1033,6 +1034,28 @@ attribute name.
 
 The months are already reported as [#790](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/issues/790),
 the attribute name is not.
+
+### 60. LL-29 to LL-33 reject the Resync signaling recommended for chunks
+
+**Where:** [ResyncCrossAdaptation.php#L94-L177](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/LowLatency/Segments/ResyncCrossAdaptation.php#L94-L177)
+and [#L179-L224](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/LowLatency/Segments/ResyncCrossAdaptation.php#L179-L224)
+
+**Problem:** The checks require a Resync with @type 1 or 2 and @marker true on
+the Representation with the lowest @bandwidth, and @type 1, 2 or 3 and @marker
+true wherever there is a Resync. In the DASH-IF Low-Latency Modes these values
+belong to 9.X.4.5 item 7 b), one of two alternatives in a recommendation
+("should") for Adaptation Sets with more than one Representation. The other, a),
+is segments shorter than the target latency. Clause 9.X.6.2.8 recommends a
+Resync with @type 0 on the Adaptation Set for all chunked content. The checks
+also read only the first Resync of the Representation itself, although 9.X.4.5
+item 4 allows a defaulted one.
+
+**Effect:** MPDs that follow 9.X.6.2.8 fail: a Resync on the Adaptation Set
+counts as missing, and one with @type 0 on the Representation as invalid.
+
+**Fix:** Accept any @type, also from the Adaptation Set, for item 4. Check item 7
+only for Adaptation Sets with more than one Representation, over all Resync
+elements, and warn if neither a) nor b) holds.
 
 ## Other projects
 
