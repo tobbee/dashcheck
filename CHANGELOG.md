@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MPD-IOP-CP-DRM no longer asks for `cenc:pssh` in the FairPlay ContentProtection descriptor.
 - Durations with years or months are an error, MPD-IOP-DURATION-YM, in MPDs with a DASH-IF IOP profile.
   MPD-DURATION-YM (warning) reports them in other MPDs.
+- MPD-LL-RESYNC-VALUE is a warning, given once per AdaptationSet with several chunked Representations when
+  neither short segments nor a `Resync` for random access allow switching down within the target latency.
 
 ### Fixed
 - `dashcheck` and the browser tool no longer hang on an MPD with a `>` in text, such as a BaseURL.
@@ -22,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `BaseURL@availabilityTimeComplete` is taken into account, so MPD-LL-CHUNKED accepts chunks signalled on
   the BaseURL. `BaseURL@availabilityTimeOffset` values on several levels are added up.
 - MPD-LL-SERVICEDESC and the checks against the target latency use the ServiceDescription of the Period.
+- MPD-LL-RESYNC and MPD-LL-RESYNC-VALUE accept a `Resync` with `@type` 0 for CMAF chunks, and no longer ask
+  every Representation for `@qualityRanking`.
 
 ## [0.3.1] - 2026-10-28
 

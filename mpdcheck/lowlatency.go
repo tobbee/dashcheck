@@ -80,12 +80,14 @@ var (
 	})
 	RuleLLResync = report.Register(report.Rule{
 		ID: "MPD-LL-RESYNC", Severity: report.Warning,
-		Desc:    "Chunked low-latency Representations should have a Resync element and @qualityRanking",
+		Desc:    "Chunked low-latency Representations should have a Resync element, their own or that of the AdaptationSet",
 		SpecRef: refLL + ".5",
 	})
 	RuleLLResyncValue = report.Register(report.Rule{
-		ID: "MPD-LL-RESYNC-VALUE", Severity: report.Error,
-		Desc:    "Resync elements need a valid @type, @marker true and @dT not above the target latency",
+		ID: "MPD-LL-RESYNC-VALUE", Severity: report.Warning,
+		Desc: "AdaptationSets with several chunked Representations should have segments shorter than the target latency, " +
+			"or a lowest-bandwidth Representation with @qualityRanking and a Resync with @type 1 or 2, @marker true and " +
+			"@dT within the target latency",
 		SpecRef: refLL + ".5",
 	})
 	RuleLLAddressableChunks = report.Register(report.Rule{
@@ -138,17 +140,6 @@ func llMimeTypeOK(mimeType, contentType string) bool {
 	return false
 }
 
-func targetLatency(md *m.MPD, p *m.Period) (ms uint32, ok bool) {
-	for _, sd := range addressing.ServiceDescriptions(md, p) {
-		for _, l := range sd.Latencies {
-			if l.Target != nil {
-				return *l.Target, true
-			}
-		}
-	}
-	return 0, false
-}
-
 // lowLatencyRules checks low-latency MPDs. chunked turns on the rules for
 // MPDs with chunked Representations but without the low-latency profile.
 func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
@@ -184,7 +175,6 @@ func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
 		byAS[r.ASPath] = append(byAS[r.ASPath], r)
 	}
 	for pi, p := range md.Periods {
-		target, hasTarget := targetLatency(md, p)
 		for ai, as := range p.AdaptationSets {
 			asPath := fmt.Sprintf("Period[%d]/AdaptationSet[%d]", pi, ai)
 			loc := report.Location{Path: asPath}
@@ -208,9 +198,7 @@ func lowLatencyRules(md *m.MPD, chunked bool) []report.Finding {
 				f = append(f, RuleLLMode.New(loc, "%d of %d Representations are chunked", nChunked, len(asReps)))
 			}
 			// LL-29 to LL-33
-			if nChunked > 0 {
-				f = append(f, checkResync(as, asReps, asPath, target, hasTarget)...)
-			}
+			f = append(f, checkResync(asReps, loc)...)
 			for _, r := range asReps {
 				rLoc := r.Loc()
 				// LL-20
@@ -357,55 +345,77 @@ func checkInbandEvents(as *m.AdaptationSetType, rep *m.RepresentationType, path 
 	return f
 }
 
-// checkResync ports the Resync rules for one chunked AdaptationSet. The
-// Representation with the lowest bandwidth needs Resync of type 1 or 2.
-func checkResync(as *m.AdaptationSetType, reps []*addressing.Rep, asPath string, target uint32, hasTarget bool) []report.Finding {
+// checkResync checks the Resync elements of one AdaptationSet. Each chunked
+// Representation should have one, possibly that of the AdaptationSet, of any
+// @type: 0 describes chunks without random access (9.X.4.5 item 4, 9.X.6.2.8).
+func checkResync(reps []*addressing.Rep, loc report.Location) []report.Finding {
 	var f []report.Finding
-	timescale := map[string]uint32{}
+	var chunked []*addressing.Rep
 	for _, r := range reps {
-		timescale[r.ID] = r.Timescale
-	}
-	var lowest uint32
-	for _, r := range as.Representations {
-		if lowest == 0 || r.Bandwidth < lowest {
-			lowest = r.Bandwidth
-		}
-	}
-	for _, rep := range as.Representations {
-		loc := report.Location{Path: fmt.Sprintf("%s/Representation[%s]", asPath, rep.Id), RepID: rep.Id}
-		resyncs := rep.Resyncs
-		if len(resyncs) == 0 {
-			resyncs = as.Resyncs
-		}
-		if rep.QualityRanking == nil {
-			f = append(f, RuleLLResync.New(loc, "no @qualityRanking"))
-		}
-		if len(resyncs) == 0 {
-			f = append(f, RuleLLResync.New(loc, "no Resync element"))
+		if !isChunked(r) {
 			continue
 		}
-		rs := resyncs[0]
-		allowed := []uint32{1, 2, 3}
-		if rep.Bandwidth == lowest {
-			allowed = []uint32{1, 2}
-		}
-		if !slices.Contains(allowed, rs.Type) {
-			f = append(f, RuleLLResyncValue.New(loc, "Resync@type %d, allowed %v", rs.Type, allowed))
-		}
-		if !rs.Marker {
-			f = append(f, RuleLLResyncValue.New(loc, "Resync@marker is not true"))
-		}
-		if ts := timescale[rep.Id]; hasTarget && rs.DT != nil && ts > 0 {
-			// @dT is in the timescale of the Representation; the target latency is in milliseconds.
-			dtMS := float64(*rs.DT) * 1000 / float64(ts)
-			if dtMS > float64(target) {
-				f = append(f, RuleLLResyncValue.New(loc, "Resync@dT is %.0f ms, above the target latency %d ms", dtMS, target))
-			} else if dtMS > float64(target)/2 {
-				f = append(f, RuleLLResync.New(loc, "Resync@dT is %.0f ms, above half the target latency %d ms", dtMS, target))
-			}
+		chunked = append(chunked, r)
+		if len(r.Resyncs) == 0 {
+			f = append(f, RuleLLResync.New(r.Loc(), "no Resync element"))
 		}
 	}
-	return f
+	return append(f, checkDownswitch(chunked, loc)...)
+}
+
+// checkDownswitch checks 9.X.4.5 item 7 for the chunked Representations of
+// one AdaptationSet. If there are several, a client should be able to switch
+// down before its buffer, at most the target latency, runs out: either a) the
+// segments are shorter than the target latency, or b) the Representation with
+// the lowest @bandwidth has a Resync for random access within the segments.
+func checkDownswitch(reps []*addressing.Rep, loc report.Location) []report.Finding {
+	if len(reps) < 2 {
+		return nil
+	}
+	target := reps[0].TargetLatency // the same for the whole Period
+	var maxDur float64
+	lowest := reps[0].Bandwidth
+	for _, r := range reps {
+		maxDur = max(maxDur, r.MaxSegmentDuration())
+		lowest = min(lowest, r.Bandwidth)
+	}
+	// Without a target latency (MPD-LL-SERVICEDESC) there is nothing to compare with.
+	if target == 0 || maxDur < target {
+		return nil
+	}
+	for _, r := range reps {
+		if r.Bandwidth != lowest {
+			continue
+		}
+		dT, ok := randomAccessDistance(r)
+		if !ok || dT > target {
+			continue
+		}
+		var f []report.Finding
+		if dT > target/2 {
+			f = append(f, RuleLLResyncValue.New(r.Loc(), "Resync@dT is %.3fs, above half the target latency %.3fs", dT, target))
+		}
+		if r.QualityRanking == nil {
+			f = append(f, RuleLLResyncValue.New(r.Loc(), "no @qualityRanking on the Representation for switching down"))
+		}
+		return f
+	}
+	return []report.Finding{RuleLLResyncValue.New(loc, "%.3fs segments are not shorter than the target latency %.3fs, and the lowest "+
+		"@bandwidth %d has no Resync with @type 1 or 2, @marker true and @dT within the target latency", maxDur, target, lowest)}
+}
+
+// randomAccessDistance returns the shortest @dT in seconds of the Resync
+// elements that signal marked random access points of SAP type 1 or 2.
+func randomAccessDistance(r *addressing.Rep) (dT float64, ok bool) {
+	for _, rs := range r.Resyncs {
+		if (rs.Type != 1 && rs.Type != 2) || !rs.Marker || rs.DT == nil || r.Timescale == 0 {
+			continue
+		}
+		if d := float64(*rs.DT) / float64(r.Timescale); !ok || d < dT {
+			dT, ok = d, true
+		}
+	}
+	return dT, ok
 }
 
 func checkTimelineRepeats(stl *m.SegmentTimelineType, loc report.Location) []report.Finding {
