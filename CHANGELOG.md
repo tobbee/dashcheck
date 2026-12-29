@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Changed
 - MPD-IOP-CP-DRM no longer asks for `cenc:pssh` in the FairPlay ContentProtection descriptor.
 - Durations with years or months are an error, MPD-IOP-DURATION-YM, in MPDs with a DASH-IF IOP profile.
@@ -174,7 +176,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The browser tool, published on GitHub Pages for each release, counts visits and checks with
   GoatCounter, without cookies or MPD URLs.
 
-[Unreleased]: https://github.com/tobbee/dashcheck/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/tobbee/dashcheck/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/tobbee/dashcheck/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/tobbee/dashcheck/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/tobbee/dashcheck/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tobbee/dashcheck/compare/v0.2.0...v0.2.1
