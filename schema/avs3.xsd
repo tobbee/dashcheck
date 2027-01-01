@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Library dependency descriptor of AVS3 video, written for dashcheck from
+     the elements, attributes and data types in T/AI 109.6 Table 2. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:avs:avs3:p6:2022"
+  targetNamespace="urn:avs:avs3:p6:2022" elementFormDefault="qualified">
+  <xs:element name="LibraryDependency" type="LibraryDependencyType"/>
+  <xs:complexType name="LibraryDependencyType">
+    <xs:sequence>
+      <xs:element name="LibraryInfo" type="LibraryInfoType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="library_dependency_idc" type="xs:unsignedByte" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="LibraryInfoType">
+    <xs:attribute name="library_pid" type="xs:unsignedInt" use="required"/>
+    <xs:attribute name="segmentURL" type="xs:anyURI" use="required"/>
+  </xs:complexType>
+</xs:schema>

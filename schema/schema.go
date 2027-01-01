@@ -8,6 +8,10 @@
 // says, instead of a single token (see MPEGGroup/DASHSchema#171). The
 // subdirectories hold older editions from the branches 2nd-Ed+AMD1 and
 // 4th-AMD1, which other specifications reference.
+//
+// avs3.xsd declares the AVS3 library dependency descriptor for all editions.
+// The DASH schema accepts elements of unknown namespaces, but not an xsi:type
+// that is not declared, which AVS3 MPDs have on that element.
 package schema
 
 import (
@@ -25,6 +29,9 @@ import (
 
 //go:embed xsd/*.xsd xsd/2nd-Ed-AMD1/*.xsd xsd/4th-AMD1/*.xsd
 var xsdFiles embed.FS
+
+//go:embed avs3.xsd
+var avs3XSD []byte
 
 // Older schema editions for Errors.
 const (
@@ -72,7 +79,7 @@ func compiled(edition string) (*xsd.Engine, error) {
 	if e, ok := engines[edition]; ok {
 		return e, nil
 	}
-	e, err := xsd.Compile(source(edition, "DASH-MPD.xsd"))
+	e, err := xsd.Compile(source(edition, "DASH-MPD.xsd"), xsd.Bytes("avs3.xsd", avs3XSD))
 	if err != nil {
 		return nil, err
 	}

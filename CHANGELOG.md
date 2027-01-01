@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AVS3 checks for DVB-DASH: the colour descriptors must match the video (SEG-DVB-AVS3-COLOUR), and HLG10 and
   PQ10 video must be signalled (SEG-DVB-AVS3-HLG10, SEG-DVB-AVS3-PQ10).
 
+### Fixed
+- MPD-XSD and MPD-DVB-XSD no longer give errors for the AVS3 `LibraryDependency` element.
+
 ## [0.4.0] - 2026-12-29
 
 ### Changed

@@ -109,8 +109,8 @@ pre-commit ships in a `venv/` directory as a package.
 - DVB AVS3: `https://dvb.org/specifications/verification-validation/avs3-video-test-content/`
   has zip files to download after filling in a form (No18 SDR, No22 PQ10, No24 HLG10). They use the
   descriptor scheme of T/AI 109.6, not that of TS 103 285, lack a DVB live or on-demand profile
-  (MPD-DVB-PROFILE), have minor_version 1 (SEG-CMAF-MINORVERSION), and get MPD-XSD errors since the
-  AVS3 extension schema for LibraryDependency is not bundled.
+  (MPD-DVB-PROFILE), and have minor_version 1 (SEG-CMAF-MINORVERSION). Their LibraryDependency
+  element is validated with `schema/avs3.xsd`.
 - DASH-IF IOP: `https://dash.akamaized.net/dash264/TestCasesIOP41/MultiTrack/alternative_content/1/manifest_alternative_content_live.mpd`.
 - Encrypted: `https://media.axprod.net/TestVectors/v7-MultiDRM-MultiKey-MultiPeriod/Manifest_1080p.mpd`
   (also `v7-MultiDRM-SingleKey/`, `v9-MultiFormat/Encrypted_Cbcs/`), and livesim2 Clear Key
