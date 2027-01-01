@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- AVS3 checks for DVB-DASH: the colour descriptors must match the video (SEG-DVB-AVS3-COLOUR), and HLG10 and
+  PQ10 video must be signalled (SEG-DVB-AVS3-HLG10, SEG-DVB-AVS3-PQ10).
+
 ## [0.4.0] - 2026-12-29
 
 ### Changed

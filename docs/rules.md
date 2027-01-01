@@ -2,7 +2,7 @@
 
 <!-- Generated from the rule registry and dashif-checks.json by `go test ./internal/coverage -update`. Do not edit. -->
 
-All 269 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 66 rules marked **dashcheck** have no counterpart in that tool.
+All 272 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 66 rules marked **dashcheck** have no counterpart in that tool.
 
 | Group | Rules | dashcheck only |
 |---|---:|---:|
@@ -15,12 +15,12 @@ All 269 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | [DASH-IF IOP](#dash-if-iop) | 23 | 4 |
 | [CMAF](#cmaf) | 19 | 2 |
 | [Low latency](#low-latency) | 25 | 0 |
-| [DVB-DASH](#dvb-dash) | 56 | 1 |
+| [DVB-DASH](#dvb-dash) | 59 | 1 |
 | [HbbTV](#hbbtv) | 3 | 0 |
 | [Dolby AC-4](#dolby-ac-4) | 7 | 0 |
 | [CTA WAVE](#cta-wave) | 3 | 0 |
 | [DASH-HLS interoperability (CTA-5005)](#dash-hls-interoperability-cta-5005) | 9 | 0 |
-| **Total** | **269** | **66** |
+| **Total** | **272** | **66** |
 
 ## MPD syntax
 
@@ -297,6 +297,9 @@ All 269 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | MPD-DVB-XSD-2014 | info | A DVB MPD is not valid against the schema of ISO/IEC 23009-1:2014 with Amd 1, which DVB-DASH 2014 (V1.2.1) references | ETSI TS 103 285 V1.2.1 2.1 | COMMON-3 |
 | SEG-DVB-AVC | warning | A DVB Period with AVC video should have a Representation for the avc_hd_50_level40 or avc_hd_60_level40 player conformance point (Main or High profile up to level 4.0), unless it targets devices with other capabilities | ETSI TS 103 285 5.1.1, ETSI TS 101 154 L.1 | DVB-89, DVB-90, HBBTV-8, HBBTV-9 |
 | SEG-DVB-AVC3 | warning | DVB AVC content should use the avc3 or avc4 sample entry | ETSI TS 103 285 5.1.2 | DVB-73 |
+| SEG-DVB-AVS3-COLOUR | error | AVS3 ColourPrimaries, MatrixCoefficients and TransferCharacteristics EssentialProperty values must match the sequence display extension of the video | ETSI TS 103 285 5.4.6 | DVB-60, DVB-61, DVB-62 |
+| SEG-DVB-AVS3-HLG10 | warning | AVS3 HLG10 video should be signalled with the 2017 profile and the AVS3 EssentialProperty ColourPrimaries 9, MatrixCoefficients 8 and TransferCharacteristics 14; only MPDs for players known to support BT.2020 may leave them out | ETSI TS 103 285 5.4.7 | DVB-63 |
+| SEG-DVB-AVS3-PQ10 | error | AVS3 PQ10 video must be signalled with the 2017 profile and the AVS3 EssentialProperty ColourPrimaries 9, MatrixCoefficients 8 and TransferCharacteristics 12 | ETSI TS 103 285 5.4.8 | DVB-64 |
 | SEG-DVB-CENC | error | DVB encrypted content must use the cenc or cbcs scheme, and cbcs not with the 2014 DVB profile | ETSI TS 103 285 8.6.0 | DVB-78 |
 | SEG-DVB-CENC-FALLBACK | error | A DVB Period with AVC video must have an AVC video AdaptationSet and an AdaptationSet of each other media type that is unencrypted or uses the cenc scheme | ETSI TS 103 285 8.6.0 | DVB-78 |
 | SEG-DVB-CHANNELS | error | The MPEG AudioChannelConfiguration value must match the channel count of the sample entry | ETSI TS 103 285 6.1.1 | DVB-84 |

@@ -13,12 +13,12 @@ Checks of the [DASH-IF Conformance tool](https://github.com/Dash-Industry-Forum/
 | Module: IOP | 15 | 14 | 0 | 0 | 1 |
 | Module: CMAF | 23 | 23 | 0 | 0 | 0 |
 | Module: Low Latency | 54 | 53 | 0 | 0 | 1 |
-| Module: DVB | 103 | 95 | 1 | 5 | 2 |
+| Module: DVB | 103 | 100 | 1 | 0 | 2 |
 | Module: HbbTV | 10 | 5 | 0 | 0 | 5 |
 | Module: CTA WAVE | 21 | 16 | 0 | 0 | 5 |
 | Module: WAVE HLS interop | 19 | 19 | 0 | 0 | 0 |
 | Module: Dolby | 5 | 5 | 0 | 0 | 0 |
-| **Total** | **408** | **385** | **1** | **5** | **17** |
+| **Total** | **408** | **390** | **1** | **0** | **17** |
 
 ## Schematron: schematron.sch
 
@@ -368,11 +368,11 @@ Checks of the [DASH-IF Conformance tool](https://github.com/Dash-Industry-Forum/
 | DVB-57 | `Section 4.4`: Elements and attributes are expected to be present [..] to enable selection and switching. | done | MPD-DVB-VIDEO |  |
 | DVB-58 | `Section 4.4`: @scanType SHALL be present [..] if interlaced pictures are used in any [..representation] | done | MPD-DVB-VIDEO |  |
 | DVB-59 | `Section 11.2.2`: The frame rates used should be integer multiples of eachother | done | MPD-DVB-FRAMERATES |  |
-| DVB-60 | `5.4.6`: The value of the signalled ColourPrimaries Property in the MPD SHALL match … | todo |  | AVS3: mp4ff does not parse AVS3 configuration records |
-| DVB-61 | `5.4.6`: The value of the signalled MatrixCoefficients Property in the MPD SHALL match … | todo |  | AVS3: mp4ff does not parse AVS3 configuration records |
-| DVB-62 | `5.4.6`: The value of the signalled TransferCharacteristics Property in the MPD SHALL match … | todo |  | AVS3: mp4ff does not parse AVS3 configuration records |
-| DVB-63 | `5.4.7`: Use of HLG10 within in an AdapationSet shall be signalled according to this section | todo |  | AVS3: mp4ff does not parse AVS3 configuration records |
-| DVB-64 | `5.4.8`: Use of PQ10 within in an AdapationSet shall be signalled according to this section | todo |  | AVS3: mp4ff does not parse AVS3 configuration records |
+| DVB-60 | `5.4.6`: The value of the signalled ColourPrimaries Property in the MPD SHALL match … | done | SEG-DVB-AVS3-COLOUR | compared with the sequence display extension in the media samples, as 5.4.6 says; upstream uses the 'colr' box and misses the scheme of TS 103 285 (bug 61); both that and the T/AI 109.6 scheme are accepted |
+| DVB-61 | `5.4.6`: The value of the signalled MatrixCoefficients Property in the MPD SHALL match … | done | SEG-DVB-AVS3-COLOUR | compared with the sequence display extension; 8 in the MPD is accepted for 9 in the media, since TS 101 154 5.16.2.5.1 and TS 103 285 5.4.7 differ (bug 61) |
+| DVB-62 | `5.4.6`: The value of the signalled TransferCharacteristics Property in the MPD SHALL match … | done | SEG-DVB-AVS3-COLOUR | compared with the sequence display extension; the SupplementalProperty may differ (bug 61) |
+| DVB-63 | `5.4.7`: Use of HLG10 within in an AdapationSet shall be signalled according to this section | done | SEG-DVB-AVS3-HLG10 | HLG10 found from colour_primaries 9 and transfer_characteristics 14 in the sequence display extension; a warning because MPDs for BT.2020 players may omit signalling; upstream never fails (bug 61) |
+| DVB-64 | `5.4.8`: Use of PQ10 within in an AdapationSet shall be signalled according to this section | done | SEG-DVB-AVS3-PQ10 | PQ10 found from transfer_characteristics 12 in the sequence display extension; upstream never fails (bug 61) |
 | DVB-65 | `5.2.2`: The value of the @codecs attribute shall be set in accordance with ISO/IEC 14496-15 | done | SEG-DVB-HEVC-CODECS | @codecs may signal more capability than needed (5.2.2), so dashcheck checks that the media meets the signalled profile, tier, level and constraints; upstream requires an exact prefix (bug 45) |
 | DVB-66 | `5.2.2`: The value of the signalled ColourPrimaries Property in the MPD SHALL match … | done | SEG-DVB-COLOUR | compared with the VUI, as 5.2.5 says; upstream uses the 'colr' box (bug 45) |
 | DVB-67 | `5.2.2`: The value of the signalled MatrixCoefficients Property in the MPD SHALL match … | done | SEG-DVB-COLOUR | compared with the VUI (bug 45) |

@@ -219,6 +219,9 @@ func dvbMediaRules(rep *addressing.Rep, init *Init, media *Media, mf *mp4.File, 
 	if init.SampleEntry == "vvc1" || init.SampleEntry == "vvi1" {
 		f = append(f, dvbVVCMediaRules(init, mf, loc)...)
 	}
+	if init.SampleEntry == "avs3" {
+		f = append(f, dvbAVS3MediaRules(rep, init, mf, loc)...)
+	}
 	// DVB-71
 	for _, ms := range mf.Segments {
 		for fi, frag := range ms.Fragments {

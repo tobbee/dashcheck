@@ -73,6 +73,7 @@ yet unless stated.
 | 58 | SCH-22 | Forbids common attributes on both levels | Verified in spec |
 | 59 | IOP-1 | Accepts months without a time part, misspells @maxSubsegmentDuration | Already reported in part: #790 |
 | 60 | LL-29 to LL-33 | Reject the Resync @type 0 recommended for chunks, and require one of two options | Verified in code and spec |
+| 61 | DVB AVS3BitStream | HDR checks never fail; the scheme of TS 103 285 is not found; colour checked against 'colr' instead of the video | Verified in code and spec |
 
 ## Manifest handling
 
@@ -1056,6 +1057,37 @@ counts as missing, and one with @type 0 on the Representation as invalid.
 **Fix:** Accept any @type, also from the Adaptation Set, for item 4. Check item 7
 only for Adaptation Sets with more than one Representation, over all Resync
 elements, and warn if neither a) nor b) holds.
+
+### 61. The DVB AVS3 signalling checks miss the DVB scheme and never fail for HDR
+
+**Where:** [AVS3BitStream.php](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php)
+
+**Problem:**
+
+- The HLG10 and PQ10 checks (TS 103 285 V1.4.1 clauses 5.4.7 and 5.4.8) report
+  information when the signalling is missing and pass when it is present
+  ([L144](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L144), [L206](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L206)), so they never fail. They also do not look at the bitstream to
+  see whether HLG10 or PQ10 is used.
+- Only descriptors with the scheme `urn:avs:avs3:p6:2022:` of T/AI 109.6 are found
+  ([L91](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L91), [L153](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L153), [L219](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L219)). TS 103 285 Table 3c and clauses 5.4.6 to 5.4.8
+  have `urn:avs3:p6:2022:`. DVB's AVS3 test streams use the T/AI 109.6 scheme, so
+  the text of TS 103 285 may be wrong.
+- The values are compared with the 'colr' box ([L227](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L227)). Clause 5.4.6 says they shall
+  match the sequence display extension of the video. T/AI 109.6 6.2.3 puts the
+  same values in 'colr', but ISO/IEC 14496-12 12.1.5.3 has CICP values there, which
+  differ: PQ is 16 in CICP and 12 in AVS3, and the BT.2020 non-constant luminance
+  matrix is 9 in CICP and 8 in AVS3.
+- Only the sample entry `avs3` is checked ([L79](https://github.com/Dash-Industry-Forum/DASH-IF-Conformance/blob/e311ec6e12b21394355fd1749101590400e31cbb/app/Modules/DVB/Segments/AVS3BitStream.php#L79)), so encrypted AVS3 (`encv`) is
+  skipped.
+
+**Effect:** Missing HDR signalling is never reported. Descriptors with the scheme
+of TS 103 285 are not checked. Correct descriptors fail for tracks without 'colr'
+or with CICP values in it.
+
+**Fix:** Accept both schemes, read the colour description from the sequence
+display extension in the media segments, detect PQ10 from
+transfer_characteristics 12 and HLG10 from 14 with colour_primaries 9, and fail
+missing signalling.
 
 ## Other projects
 

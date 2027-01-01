@@ -141,7 +141,6 @@ Bugs found in the DASH-IF tool while porting its checks are listed in
 
 Planned next steps:
 
-* Port the remaining DASH-IF checks (DVB AVS3, which needs AVS3 support in mp4ff).
 * Bandwidth checks.
 * Chunk arrival timing for low-latency streams.
 * A long-running monitor mode.

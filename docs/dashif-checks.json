@@ -2868,45 +2868,55 @@
    "source": "DVB/Segments/AVS3BitStream.php",
    "context": "5.4.6",
    "text": "The value of the signalled ColourPrimaries Property in the MPD SHALL match …",
-   "status": "todo",
-   "rules": [],
-   "note": "AVS3: mp4ff does not parse AVS3 configuration records"
+   "status": "done",
+   "rules": [
+    "SEG-DVB-AVS3-COLOUR"
+   ],
+   "note": "compared with the sequence display extension in the media samples, as 5.4.6 says; upstream uses the 'colr' box and misses the scheme of TS 103 285 (bug 61); both that and the T/AI 109.6 scheme are accepted"
   },
   {
    "id": "DVB-61",
    "source": "DVB/Segments/AVS3BitStream.php",
    "context": "5.4.6",
    "text": "The value of the signalled MatrixCoefficients Property in the MPD SHALL match …",
-   "status": "todo",
-   "rules": [],
-   "note": "AVS3: mp4ff does not parse AVS3 configuration records"
+   "status": "done",
+   "rules": [
+    "SEG-DVB-AVS3-COLOUR"
+   ],
+   "note": "compared with the sequence display extension; 8 in the MPD is accepted for 9 in the media, since TS 101 154 5.16.2.5.1 and TS 103 285 5.4.7 differ (bug 61)"
   },
   {
    "id": "DVB-62",
    "source": "DVB/Segments/AVS3BitStream.php",
    "context": "5.4.6",
    "text": "The value of the signalled TransferCharacteristics Property in the MPD SHALL match …",
-   "status": "todo",
-   "rules": [],
-   "note": "AVS3: mp4ff does not parse AVS3 configuration records"
+   "status": "done",
+   "rules": [
+    "SEG-DVB-AVS3-COLOUR"
+   ],
+   "note": "compared with the sequence display extension; the SupplementalProperty may differ (bug 61)"
   },
   {
    "id": "DVB-63",
    "source": "DVB/Segments/AVS3BitStream.php",
    "context": "5.4.7",
    "text": "Use of HLG10 within in an AdapationSet shall be signalled according to this section",
-   "status": "todo",
-   "rules": [],
-   "note": "AVS3: mp4ff does not parse AVS3 configuration records"
+   "status": "done",
+   "rules": [
+    "SEG-DVB-AVS3-HLG10"
+   ],
+   "note": "HLG10 found from colour_primaries 9 and transfer_characteristics 14 in the sequence display extension; a warning because MPDs for BT.2020 players may omit signalling; upstream never fails (bug 61)"
   },
   {
    "id": "DVB-64",
    "source": "DVB/Segments/AVS3BitStream.php",
    "context": "5.4.8",
    "text": "Use of PQ10 within in an AdapationSet shall be signalled according to this section",
-   "status": "todo",
-   "rules": [],
-   "note": "AVS3: mp4ff does not parse AVS3 configuration records"
+   "status": "done",
+   "rules": [
+    "SEG-DVB-AVS3-PQ10"
+   ],
+   "note": "PQ10 found from transfer_characteristics 12 in the sequence display extension; upstream never fails (bug 61)"
   },
   {
    "id": "DVB-65",
