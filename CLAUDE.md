@@ -50,9 +50,8 @@ upstream commit e311ec6e12b21394355fd1749101590400e31cbb (2026-10-16).
    with a commit-pinned link, problem, effect and fix.
 6. Commit one area per commit (see the user's commit rules).
 
-Remaining at the last update: only DVB AVS3 (DVB-60 to DVB-64), which needs
-AVS3 support in mp4ff, and DVB-34 in part: the SCTE-35 splice time is an MPEG-2
-TS PTS without a known relation to the media timeline (see the coverage notes).
+Remaining at the last update: only DVB-34 in part: the SCTE-35 splice time is an
+MPEG-2 TS PTS without a known relation to the media timeline (see the coverage notes).
 Rules for specifications that MPDs do not signal, and conventions that no spec
 requires, are opt-in options (`-hls-interop` for CTA-5005, `-sequence-numbers`).
 Segment Sequences (@k, $SubNumber$) are addressed as Partial Segments
@@ -107,6 +106,11 @@ pre-commit ships in a `venv/` directory as a package.
 - CMAF: `https://dash.akamaized.net/WAVE/vectors/cfhd_sets/12.5_25_50/t1/2022-10-17/stream.mpd`.
 - DVB-DASH: `https://rdmedia.bbc.co.uk/testcard/vod/manifests/avc-full.mpd`
   and `.../testcard/simulcast/manifests/avc-full.mpd` (live).
+- DVB AVS3: `https://dvb.org/specifications/verification-validation/avs3-video-test-content/`
+  has zip files to download after filling in a form (No18 SDR, No22 PQ10, No24 HLG10). They use the
+  descriptor scheme of T/AI 109.6, not that of TS 103 285, lack a DVB live or on-demand profile
+  (MPD-DVB-PROFILE), have minor_version 1 (SEG-CMAF-MINORVERSION), and get MPD-XSD errors since the
+  AVS3 extension schema for LibraryDependency is not bundled.
 - DASH-IF IOP: `https://dash.akamaized.net/dash264/TestCasesIOP41/MultiTrack/alternative_content/1/manifest_alternative_content_live.mpd`.
 - Encrypted: `https://media.axprod.net/TestVectors/v7-MultiDRM-MultiKey-MultiPeriod/Manifest_1080p.mpd`
   (also `v7-MultiDRM-SingleKey/`, `v9-MultiFormat/Encrypted_Cbcs/`), and livesim2 Clear Key
