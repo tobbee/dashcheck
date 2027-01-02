@@ -145,6 +145,7 @@ func CheckWith(data []byte, mpdURL string, sel spec.Selection) (*m.MPD, []report
 	raw := parseRaw(data)
 	findings = append(findings, rawStructureRules(raw)...)
 	findings = append(findings, ssrRules(md, raw)...)
+	findings = append(findings, avs3Rules(raw)...)
 	findings = append(findings, dvbRules(md, raw, len(data), mpdURL)...)
 	findings = append(findings, hbbtvCodecRules(md)...)
 	findings = append(findings, dvbSchemaRules(md, data, mpdURL)...)

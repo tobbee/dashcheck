@@ -126,7 +126,8 @@ internal DTD entities expanded. One type is changed: `ContentSteering@defaultSer
 is a space-separated list, as in Table K.6 of ISO/IEC 23009-1:2026
 and in ETSI TS 103 998, not the single token of the schema. The schema maintainers agreed in
 [MPEGGroup/DASHSchema#171](https://github.com/MPEGGroup/DASHSchema/issues/171) that it is a
-list, but DASHSchema has not been changed yet.
+list, but DASHSchema has not been changed yet. `schema/avs3.xsd`, for the library
+dependency descriptor of AVS3, is written for dashcheck from Table 2 of T/AI 109.6.
 
 ## Status and next steps
 

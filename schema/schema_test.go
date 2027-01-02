@@ -141,3 +141,53 @@ func TestMutations(t *testing.T) {
 		})
 	}
 }
+
+// TestAVS3LibraryDependency checks the AVS3 extension element in all schema
+// editions.
+func TestAVS3LibraryDependency(t *testing.T) {
+	data, err := os.ReadFile("../testdata/testpic_2s/Manifest.mpd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		typed = `<avs3:LibraryDependency xsi:type="avs3:LibraryDependencyType" `
+		info  = `<avs3:LibraryInfo library_pid="0" segmentURL="lib/1.m4s"/>`
+	)
+	cases := []struct {
+		name    string
+		element string
+		wantMsg string // "" for a valid MPD
+	}{
+		{"independent stream", typed + `library_dependency_idc="0"/>`, ""},
+		{"without xsi:type", `<avs3:LibraryDependency library_dependency_idc="0"/>`, ""},
+		{"library pictures", typed + `library_dependency_idc="1">` + info + info + `</avs3:LibraryDependency>`, ""},
+		{"no library_dependency_idc", typed + `/>`, `missing required attribute "library_dependency_idc"`},
+		{"library_dependency_idc not an integer", typed + `library_dependency_idc="x"/>`,
+			`invalid attribute "library_dependency_idc": value "x" is not valid for xs:unsignedByte`},
+		{"no segmentURL", typed + `library_dependency_idc="1"><avs3:LibraryInfo library_pid="0"/></avs3:LibraryDependency>`,
+			`missing required attribute "segmentURL"`},
+		{"unknown type", `<avs3:LibraryDependency xsi:type="avs3:OtherType" library_dependency_idc="0"/>`, `OtherType`},
+	}
+	for _, c := range cases {
+		mpd := strings.Replace(string(data), `</Representation>`,
+			`<EssentialProperty schemeIdUri="urn:avs:avs3:p6:2022:LibraryDependency" xmlns:avs3="urn:avs:avs3:p6:2022">`+
+				c.element+`</EssentialProperty></Representation>`, 1)
+		for _, edition := range []string{"", Edition4, Edition2} {
+			t.Run(c.name+" "+edition, func(t *testing.T) {
+				msgs, err := Errors([]byte(mpd), edition)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if c.wantMsg == "" {
+					if len(msgs) > 0 {
+						t.Errorf("valid MPD: %v", msgs)
+					}
+					return
+				}
+				if len(msgs) == 0 || !strings.Contains(msgs[0], c.wantMsg) {
+					t.Errorf("got %v, want %q", msgs, c.wantMsg)
+				}
+			})
+		}
+	}
+}

@@ -2,12 +2,12 @@
 
 <!-- Generated from the rule registry and dashif-checks.json by `go test ./internal/coverage -update`. Do not edit. -->
 
-All 272 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 66 rules marked **dashcheck** have no counterpart in that tool.
+All 273 rules that dashcheck reports, as `dashcheck -rules` lists them. Severities follow the spec wording: **error** for SHALL, **warning** for SHOULD, and **info** for information. The last column names the checks of the [DASH-IF Conformance tool](dashif-coverage.md) that a rule covers. The 67 rules marked **dashcheck** have no counterpart in that tool.
 
 | Group | Rules | dashcheck only |
 |---|---:|---:|
 | [MPD syntax](#mpd-syntax) | 3 | 1 |
-| [MPD](#mpd) | 64 | 22 |
+| [MPD](#mpd) | 65 | 23 |
 | [MPD updates](#mpd-updates) | 5 | 3 |
 | [Segment addressing](#segment-addressing) | 7 | 6 |
 | [Segments](#segments) | 32 | 14 |
@@ -20,7 +20,7 @@ All 272 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | [Dolby AC-4](#dolby-ac-4) | 7 | 0 |
 | [CTA WAVE](#cta-wave) | 3 | 0 |
 | [DASH-HLS interoperability (CTA-5005)](#dash-hls-interoperability-cta-5005) | 9 | 0 |
-| **Total** | **272** | **66** |
+| **Total** | **273** | **67** |
 
 ## MPD syntax
 
@@ -39,6 +39,7 @@ All 272 rules that dashcheck reports, as `dashcheck -rules` lists them. Severiti
 | MPD-AS-NOREP | error | An AdaptationSet must have at least one Representation | ISO/IEC 23009-1 5.3.3 | SCH-27 |
 | MPD-AS-RANGE | error | Representation bandwidth, width, height and frame rate must be within the AdaptationSet ranges | ISO/IEC 23009-1 5.3.3 | SCH-24, SCH-25, SCH-26, SCH-29 |
 | MPD-AUDIO-CHANNELCONFIG | error | AudioChannelConfiguration must use the scheme required by the AC-4 or MPEG-H profile | DASH-IF IOP 9 | SCH-118, SCH-119 |
+| MPD-AVS3-LIBRARY | error | An AVS3 LibraryDependency with @library_dependency_idc 1 or 3, a stream that depends on library pictures, must have a LibraryInfo element | T/AI 109.6 7.4.3, Table 2 | **dashcheck** |
 | MPD-BITSTREAMSWITCHING | error | With Period@bitstreamSwitching true, no AdaptationSet may set it to false | ISO/IEC 23009-1 5.3.2 | SCH-9 |
 | MPD-CHAINING | error | Chaining and fallback descriptors need a @value, and fallback must be on the MPD level | ISO/IEC 23009-1 5.11 | SCH-68, SCH-69, SCH-70 |
 | MPD-CHANNEL-POSITIONS | error | outputChannelPositionList values must be space-separated lists | ISO/IEC 23009-1 5.8.4.7 | SCH-63 |
